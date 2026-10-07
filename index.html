@@ -465,6 +465,22 @@
       border-color: var(--border-subtle);
     }
 
+    .week-date-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
     .tag-track {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -717,7 +733,10 @@
       <a href="week1/index.html" class="week-card active-week" data-category="core">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge">Week 1 • Live Now</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge">Week 1 • Live Now</span>
+              <span class="week-date-badge">📅 Fri 4 Sep 2026</span>
+            </div>
             <span class="tag-track">Foundation</span>
           </div>
           <h3 class="week-title">Engineering Baseline &amp; Diagnostic</h3>
@@ -743,7 +762,10 @@
         style="text-decoration: none; color: inherit;">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge active">Week 2 • Active</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge active">Week 2 • Active</span>
+              <span class="week-date-badge">📅 Fri 11 Sep 2026</span>
+            </div>
             <span class="tag-track">Firmware &amp; Architecture</span>
           </div>
           <h3 class="week-title">From PC to Embedded Controller</h3>
@@ -769,7 +791,10 @@
         style="text-decoration: none; color: inherit;">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge active">Week 3 • Live</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge active">Week 3 • Live</span>
+              <span class="week-date-badge">📅 Fri 18 Sep 2026</span>
+            </div>
             <span class="tag-track">Sensors &amp; Logic</span>
           </div>
           <h3 class="week-title">Digital Inputs &amp; Sensor Interfacing</h3>
@@ -795,7 +820,10 @@
         style="text-decoration: none; color: inherit;">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge active">Week 4 • Live</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge active">Week 4 • Live</span>
+              <span class="week-date-badge">📅 Fri 25 Sep 2026</span>
+            </div>
             <span class="tag-track">Actuators &amp; States</span>
           </div>
           <h3 class="week-title">Digital Outputs: Make the Machine Respond</h3>
@@ -821,7 +849,10 @@
         style="text-decoration: none; color: inherit;">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge active">Week 5 • Live</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge active">Week 5 • Live</span>
+              <span class="week-date-badge">📅 Fri 2 Oct 2026</span>
+            </div>
             <span class="tag-track">Analogue &amp; Telemetry</span>
           </div>
           <h3 class="week-title">Analogue Inputs &amp; ADC: Variable-Speed Strobe</h3>
@@ -846,7 +877,10 @@
       <a href="week6/index.html" class="week-card" data-category="core">
         <div>
           <div class="card-top-meta">
-            <span class="week-badge active">Week 6 • Active</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="week-badge active">Week 6 • Active</span>
+              <span class="week-date-badge">📅 Fri 9 Oct 2026</span>
+            </div>
             <span class="tag-track">Capstone</span>
           </div>
           <h3 class="week-title">Mid-Unit Engineering System Prototype</h3>

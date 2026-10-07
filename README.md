@@ -27,26 +27,26 @@ Designed for seamless deployment to **GitHub Pages** and direct embedding as a *
 │       ├── self-check.js        # Formative diagnostic self-check widgets
 │       ├── timer.js             # Countdown widgets (Start / Pause / Reset)
 │       └── form-drawer.js       # MS Forms drawer toggle & quick-jump handler
-├── week1/                       # Week 1: Engineering Baseline
+├── week1/                       # Week 1 (Fri 4 Sep 2026): Engineering Baseline
 │   ├── index.html               # 18-Slide Interactive Slide Deck + Form Drawer
 │   ├── forms-guide.md           # Copy-paste Microsoft Forms setup template (5 sections)
 │   └── wokwi-diagram.json       # Wokwi 5V + 330Ω + LED circuit simulation file
-├── week2/                       # Week 2: From PC to Embedded Controller
+├── week2/                       # Week 2 (Fri 11 Sep 2026): From PC to Embedded Controller
 │   ├── index.html               # 20-Slide Interactive Slide Deck
 │   └── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
-├── week3/                       # Week 3: Digital Inputs & Binary Sensors
+├── week3/                       # Week 3 (Fri 18 Sep 2026): Digital Inputs & Binary Sensors
 │   └── index.html               # 11-Slide Interactive Slide Deck + Bottling Plant Simulator
-├── week4/                       # Week 4: B1 Digital Outputs & Actuation
+├── week4/                       # Week 4 (Fri 25 Sep 2026): B1 Digital Outputs & Actuation
 │   ├── index.html               # 16-Slide Interactive Slide Deck + Packaging Machine Simulator
 │   ├── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
 │   ├── wokwi-diagram.json       # Complete Wokwi simulation circuit file
 │   └── Unit6_Week4_Student_Report_Template.docx # Pre-formatted student report template
-├── week5/                       # Week 5: B1 Analogue Inputs & ADC Telemetry
+├── week5/                       # Week 5 (Fri 2 Oct 2026): B1 Analogue Inputs & ADC Telemetry
 │   ├── index.html               # 16-Slide Interactive Slide Deck + Strobe & Serial Telemetry Simulator
 │   ├── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
 │   ├── wokwi-diagram.json       # Complete Wokwi potentiometer & strobe circuit file
 │   └── Unit6_Week5_Student_Report_Template.docx # Pre-formatted student report template
-└── week6/                       # Week 6: Mid-Unit Engineering System Prototype (DHT11 & Datasheets)
+└── week6/                       # Week 6 (Fri 9 Oct 2026): Mid-Unit Engineering System Prototype
     ├── index.html               # 18-Slide Interactive Slide Deck + DHT11 & Serial Telemetry Simulator
     └── images/                  # Adafruit library installation & example sketch walkthrough screenshots
 ```
