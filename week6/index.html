@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 6: Microcontrollers — Week 6: Datasheets, DHT11 &amp; Mid-Unit Prototype</title>
+  <link rel="stylesheet" href="../shared/css/presentation.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    /* Slide Layout & Typography System */
+    .slide {
+      padding: 24px 50px 84px !important;
+    }
+
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .slide-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, var(--accent-arduino));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: rgba(0, 151, 157, 0.2);
+      border: 1px solid var(--accent-arduino);
+      color: var(--accent-cyan);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    .badge-pill.gold {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--color-warning);
+      color: #fbbf24;
+    }
+
+    .badge-pill.purple {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: #a855f7;
+      color: #c084fc;
+    }
+
+    .card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(0, 151, 157, 0.4);
+    }
+
+    .card.highlight {
+      border-color: var(--accent-arduino);
+      background: rgba(15, 23, 42, 0.92);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-4col {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* KSB Learning Outcome Grid */
+    .ksb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .ksb-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .ksb-card.k {
+      border-top: 4px solid var(--accent-cyan);
+    }
+
+    .ksb-card.s {
+      border-top: 4px solid var(--accent-arduino);
+    }
+
+    .ksb-card.b {
+      border-top: 4px solid #fbbf24;
+    }
+
+    .ksb-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .ksb-badge.k {
+      color: var(--accent-cyan);
+    }
+
+    .ksb-badge.s {
+      color: var(--accent-arduino);
+    }
+
+    .ksb-badge.b {
+      color: #fbbf24;
+    }
+
+    .ksb-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .ksb-list {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      padding-left: 18px;
+      margin: 0;
+    }
+
+    .ksb-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Timer Pill in Headers */
+    .slide-timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    /* Code Blocks */
+    .code-block {
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      overflow-x: auto;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .code-keyword {
+      color: #f43f5e;
+      font-weight: 600;
+    }
+
+    .code-type {
+      color: #38bdf8;
+    }
+
+    .code-func {
+      color: #a855f7;
+    }
+
+    .code-comment {
+      color: #64748b;
+      font-style: italic;
+    }
+
+    .code-string {
+      color: #10b981;
+    }
+
+    .code-num {
+      color: #fbbf24;
+    }
+
+    /* Pinout & Spec Tables */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+    }
+
+    .spec-table th {
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--accent-cyan);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table tr:hover td {
+      background: rgba(0, 151, 157, 0.08);
+    }
+
+    /* Screenshot Container */
+    .image-showcase-card {
+      background: #090d16;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .image-showcase-card img {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    .image-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Interactive Simulator */
+    .sim-panel {
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .range-input {
+      width: 100%;
+      height: 7px;
+      border-radius: 5px;
+      background: #1e293b;
+      outline: none;
+      -webkit-appearance: none;
+      accent-color: var(--accent-arduino);
+      cursor: pointer;
+    }
+
+    .packet-bit-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .packet-byte-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .packet-byte-box.checksum {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .packet-byte-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .packet-byte-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .packet-byte-hex {
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      margin-top: 2px;
+    }
+
+    /* Serial Monitor Terminal */
+    .serial-terminal {
+      background: #030712;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .serial-line {
+      color: #38bdf8;
+      line-height: 1.4;
+      white-space: pre;
+    }
+
+    .serial-line.header {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .serial-line.sys {
+      color: #64748b;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-question {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .quiz-option {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent-arduino);
+      background: rgba(0, 151, 157, 0.12);
+      color: #ffffff;
+    }
+
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: #10b981 !important;
+      color: #34d399 !important;
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #f87171 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-grid"></div>
+
+  <div id="app-container">
+    <div id="deck-viewport">
+
+      <!-- Top Header -->
+      <header class="deck-header">
+        <div class="header-top-row">
+          <a href="../index.html" class="nav-hub-link" title="Return to Course Homepage Hub">
+            🏠 Course Hub
+          </a>
+          <div class="brand-badge">
+            <span class="pill">UNIT 6</span>
+            <span>Microcontrollers</span>
+            <span style="color: var(--text-muted);">|</span>
+            <span id="header-slide-topic" style="color: var(--accent-cyan); font-weight: 600;">
+              Week 6: Datasheets, DHT11 &amp; Mid-Unit Prototype
+            </span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="timer-widget" data-duration="20"
+            style="display: inline-flex; align-items: center; gap: 6px; background: rgba(30, 41, 59, 0.8); border: 1px solid var(--border-subtle); padding: 4px 10px; border-radius: 8px;">
+            <span class="timer-display"
+              style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.9rem;">20:00</span>
+            <button class="timer-toggle btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+            <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+          </div>
+
+          <button class="btn btn-secondary" id="open-a11y-drawer" title="Accessibility &amp; Neurodiversity (Key: A)">
+            ⚙️ Accessibility
+          </button>
+          <button class="btn btn-secondary" id="open-slide-matrix" title="View all slides overview (Key: M)">
+            🗺️ Slide Map
+          </button>
+        </div>
+      </header>
+
+      <!-- Slides Wrapper -->
+      <main id="slides-wrapper">
+
+        <!-- ==========================================
+             SLIDE 1: Welcome & Mission
+             ========================================== -->
+        <section class="slide active" id="slide-1">
+          <div class="slide-body" style="justify-content: center; align-items: flex-start;">
+            <div class="badge-bar">
+              <span class="badge-pill">Unit 6: Microcontrollers</span>
+              <span class="badge-pill gold">Week 6</span>
+              <span class="badge-pill purple">Mid-Unit Prototype</span>
+              <span class="badge-pill"
+                style="border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.15);">Criterion B1
+                Capstone</span>
+            </div>
+
+            <h1 class="hero-title">Mid-Unit Engineering System Prototype</h1>
+            <h2 class="slide-subtitle" style="font-size: 1.25rem; color: #ffffff; margin-bottom: 16px;">
+              Environmental Monitoring with Datasheets, DHT11 Digital Sensing &amp; 3-State Firmware Architecture
+            </h2>
+
+            <p
+              style="font-size: 1.02rem; color: var(--text-secondary); max-width: 860px; line-height: 1.6; margin-bottom: 22px;">
+              Today you will learn to read and interpret datasheets to wire a digital environmental sensor
+              (DHT11), verify electrical constraints, simulate and build the circuit, and design a 3-state equipment
+              cabinet monitoring system.
+            </p>
+
+            <div class="grid-3col" style="width: 100%; max-width: 960px; margin-bottom: 22px;">
+              <div class="card" style="padding: 16px; border-top: 3px solid var(--accent-cyan);">
+                <div style="font-size: 1.4rem; margin-bottom: 6px;">📄</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">1. Datasheet Analysis</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Extract supply voltages, pin
+                  functions, current limits, and communication timings from real manufacturer specs.</div>
+              </div>
+              <div class="card" style="padding: 16px; border-top: 3px solid var(--accent-arduino);">
+                <div style="font-size: 1.4rem; margin-bottom: 6px;">🌡️</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">2. DHT11 Digital Telemetry</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Capture relative humidity
+                  and temperature via single-bus 40-bit data packets and stream live to Serial.</div>
+              </div>
+              <div class="card" style="padding: 16px; border-top: 3px solid #fbbf24;">
+                <div style="font-size: 1.4rem; margin-bottom: 6px;">🛡️</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">3. Cabinet Monitoring Prototype
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Design a multi-state machine
+                  (Normal, Warning, Critical) protecting industrial electronics against thermal runaway.</div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <button class="btn btn-primary" onclick="window.deckEngine ? window.deckEngine.nextSlide() : null"
+                style="padding: 10px 22px; font-size: 0.95rem;">
+                Begin Engineering Session →
+              </button>
+              <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Use <kbd style="background: #1e293b; padding: 2px 6px; border-radius: 4px;">Space</kbd> or <kbd
+                  style="background: #1e293b; padding: 2px 6px; border-radius: 4px;">→</kbd> to advance
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 2: Learning Outcomes & KSB Matrix
+             ========================================== -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <span class="slide-tag">Lesson Objectives • BTEC Unit 6 Criterion B1</span>
+            <h2 class="slide-title">Learning Outcomes: Understanding Datasheets, Sensors &amp; Systems Design</h2>
+            <p class="slide-subtitle">Structured Knowledge, Practical Skills, and Professional Engineering Behaviors for
+              today's capstone build:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="ksb-grid">
+              <div class="ksb-card k">
+                <span class="ksb-badge k">📘 Knowledge (K)</span>
+                <div class="ksb-title">Datasheet Analysis</div>
+                <ul class="ksb-list">
+                  <li><strong>Datasheet Structure:</strong> How to navigate pinouts, absolute maximum ratings, operating
+                    tolerances, and timing diagrams.</li>
+                  <li><strong>Digital Sensing vs Analog:</strong> Why single-wire digital pulse trains differ
+                    fundamentally
+                    from raw ADC voltage levels.</li>
+                  <li><strong>40-Bit Frame &amp; Checksums:</strong> How packet-based sensor communication guards
+                    against electrical transmission errors.</li>
+                  <li><strong>Finite State Machines:</strong> Structuring multi-state monitoring logic (Normal, Warning,
+                    Critical) for equipment safety.</li>
+                </ul>
+              </div>
+
+              <div class="ksb-card s">
+                <span class="ksb-badge s">🛠️ Practical Skills (S)</span>
+                <div class="ksb-title">Hardware Wiring &amp; Telemetry</div>
+                <ul class="ksb-list">
+                  <li><strong>Datasheet Extraction:</strong> Locate supply voltage (3.3V–5.5V), current draw, and pin
+                    functions without tutorial guidance.</li>
+                  <li><strong>Virtual Prototyping:</strong> Construct and simulate a clean DHT11 + Arduino circuit
+                    inside
+                    Wokwi.</li>
+                  <li><strong>Library Integration:</strong> Install the Adafruit DHT Sensor Library and compile the
+                    example sketch.</li>
+                  <li><strong>Physical Bench Assembly:</strong> Wire the sensor on a breadboard with pull-up resistor
+                    and
+                    stream serial telemetry.</li>
+                </ul>
+              </div>
+
+              <div class="ksb-card b">
+                <span class="ksb-badge b">⭐ Behaviors (B)</span>
+                <div class="ksb-title">Professional Engineering Discipline</div>
+                <ul class="ksb-list">
+                  <li><strong>Verify Before Power:</strong> Cross-check polarity and voltages against the datasheet
+                    prior
+                    to powering up physical hardware.</li>
+                  <li><strong>Empirical Observation:</strong> Note sampling latency, measurement stability, and response
+                    curves during thermal excitation.</li>
+                  <li><strong>Engineering Problem Solving:</strong> Collaborate to propose an industrial cabinet
+                    protection
+                    proposal with rigorous testing plans.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card"
+              style="padding: 12px 18px; background: rgba(0, 151, 157, 0.08); border-color: var(--accent-arduino); display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-size: 0.88rem; color: #ffffff;">
+                🎯 <strong>By the end of today:</strong> You will extract hardware specs from datasheets,
+                build a working telemetry circuit, and deliver a 3-state equipment monitoring proposal.
+              </span>
+              <span class="badge-pill" style="font-size: 0.78rem;">BTEC Unit 6 B1 Ready</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 3: Starter Activity (10 Mins)
+             ========================================== -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span class="slide-tag">10-Min Starter • Engineering Reality</span>
+                <h2 class="slide-title">Starter Activity: Think Like an Engineer</h2>
+                <p class="slide-subtitle">Imagine this scenario on your first morning as an embedded systems engineer:
+                </p>
+              </div>
+              <div class="slide-timer-box">
+                <span style="font-size: 0.78rem; color: #fbbf24; font-weight: 700;">⏱️ STARTER TIMER:</span>
+                <div class="timer-widget" data-duration="10"
+                  style="display: inline-flex; align-items: center; gap: 6px;">
+                  <span class="timer-display"
+                    style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.95rem;">10:00</span>
+                  <button class="timer-toggle btn btn-secondary"
+                    style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+                  <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="card highlight" style="border-left: 4px solid #f59e0b;">
+              <div style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-bottom: 8px;">
+                🏭 Workplace Scenario: "Integrate This Sensor by Friday"
+              </div>
+              <p style="font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6;">
+                Your engineering manager drops a small blue 4-pin plastic module on your desk and says:<br>
+                <em>"A client's server rack overheated over the weekend. We need this environmental sensor integrated
+                  into our monitoring firmware before end of week."</em><br>
+                There are <strong>no instructions</strong>. <strong>No wiring diagrams</strong>. <strong>No YouTube
+                  tutorials</strong>. <strong>No step-by-step guides</strong>.<br>
+                All you have is the component part number printed on the plastic shell: <code
+                  style="color: var(--accent-cyan); background: #0b1120; padding: 2px 6px; border-radius: 4px;">DHT11</code>
+                and a PDF manufacturer datasheet.
+              </p>
+            </div>
+
+            <div class="grid-2col" style="margin-top: 4px;">
+              <div class="card">
+                <div class="card-title">❓ 4 Critical Engineering Questions</div>
+                <ul style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>Connections:</strong> How do you know which pin is Power, Ground, or Data? What happens if
+                    you plug VCC into GND?</li>
+                  <li><strong>Supply Voltage:</strong> Does it take 3.3V, 5.0V, or 12V? What happens if you supply 9V to
+                    a 3.3V pin?</li>
+                  <li><strong>Signal Format:</strong> Does it output a smooth continuous analog voltage, or a digital
+                    stream of 1s and 0s?</li>
+                  <li><strong>Environmental Suitability:</strong> Can it survive in an industrial freezer (-20°C)? Can
+                    it operate inside a high-temperature boiler room (85°C)?</li>
+                </ul>
+              </div>
+
+              <div class="card" style="background: rgba(0, 151, 157, 0.1); border-color: var(--accent-arduino);">
+                <div class="card-title">💡 The Professional Engineering Reality</div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px;">
+                  Novices copy and paste code from forums without understanding hardware constraints.
+                  <strong>Professional engineers spend up to 40% of their development time reading and analyzing
+                    datasheets.</strong>
+                </p>
+                <div
+                  style="background: rgba(15, 23, 42, 0.8); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                  <span style="font-weight: 700; color: var(--accent-cyan); font-size: 0.86rem;">Engineering Golden
+                    Rule:</span>
+                  <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">
+                    "Never connect a wire to a microcontroller until you have verified the pinout and voltage rating on
+                    the official manufacturer datasheet."
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 4: Part 1 — Meet the DHT11 Sensor
+             ========================================== -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <span class="slide-tag">Part 1 • Component Anatomy</span>
+            <h2 class="slide-title">Meet the DHT11: Environmental Dual-Sensor</h2>
+            <p class="slide-subtitle">A composite temperature and relative humidity sensing unit with integrated signal
+              processing</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div>
+                <div class="card highlight" style="margin-bottom: 14px;">
+                  <div class="card-title">🌡️ What Does the DHT11 Measure?</div>
+                  <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px;">
+                    The <strong>DHT11</strong> is an ultra-low-cost digital composite sensor that measures two critical
+                    atmospheric variables simultaneously:
+                  </p>
+                  <div style="display: flex; gap: 12px;">
+                    <div
+                      style="flex: 1; background: rgba(15, 23, 42, 0.9); padding: 12px; border-radius: 8px; border-left: 3px solid #38bdf8;">
+                      <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">AMBIENT TEMPERATURE
+                      </div>
+                      <div style="font-size: 1.3rem; font-weight: 800; color: #ffffff; font-family: var(--font-mono);">
+                        0°C to 50°C</div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Accuracy: ±2°C</div>
+                    </div>
+                    <div
+                      style="flex: 1; background: rgba(15, 23, 42, 0.9); padding: 12px; border-radius: 8px; border-left: 3px solid #34d399;">
+                      <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 700;">RELATIVE HUMIDITY
+                      </div>
+                      <div style="font-size: 1.3rem; font-weight: 800; color: #ffffff; font-family: var(--font-mono);">
+                        20% to 90% RH</div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Accuracy: ±5% RH</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-title">🔬 What's Hidden Inside the Plastic Shell?</div>
+                  <ul style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                    <li><strong>Resistive Humidity Element:</strong> A moisture-holding substrate between two
+                      electrodes;
+                      electrical resistance drops as atmospheric water vapor increases.</li>
+                    <li><strong>NTC Thermistor:</strong> A Negative Temperature Coefficient resistor whose electrical
+                      resistance decreases proportionally with thermal energy.</li>
+                    <li><strong>Onboard 8-bit Microcontroller:</strong> An embedded OTP (one-time programmable)
+                      processor
+                      that reads the raw sensors, applies factory calibration coefficients, and transmits serial digital
+                      data!</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div>
+                <div class="card" style="height: 100%;">
+                  <div class="card-title">🏢 Why is Environmental Monitoring Essential?</div>
+                  <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+                    In modern engineering facilities, silent environmental shifts cause millions in damage if not caught
+                    in real time:
+                  </p>
+                  <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <div
+                      style="padding: 10px; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border-left: 3px solid var(--accent-cyan);">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.86rem;">🖥️ Data Centers &amp; Server
+                        Rooms
+                      </div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Prevent CPU thermal throttling, power
+                        supply failure, and condensation shorts on circuit boards.</div>
+                    </div>
+                    <div
+                      style="padding: 10px; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border-left: 3px solid #fbbf24;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.86rem;">🔋 Battery Energy Storage
+                        (BESS)
+                      </div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Detect thermal runaway before lithium
+                        cells
+                        reach catastrophic ignition temperatures.</div>
+                    </div>
+                    <div
+                      style="padding: 10px; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border-left: 3px solid #10b981;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.86rem;">🌿 Precision Greenhouses &amp;
+                        Agriculture</div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Regulate transpiration rates, automated
+                        misting valves, and ventilation louvers.</div>
+                    </div>
+                    <div
+                      style="padding: 10px; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border-left: 3px solid #f43f5e;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.86rem;">🎛️ Industrial Control Cabinets
+                      </div>
+                      <div style="font-size: 0.78rem; color: var(--text-muted);">Maintain sealed NEMA/IP65 enclosures
+                        within safe operating boundaries.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 5: Analogue vs. Digital Sensor Interfaces
+             ========================================== -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <span class="slide-tag">Signal Architecture • Architectural Comparison</span>
+            <h2 class="slide-title">Analogue vs. Digital Sensor Interfaces</h2>
+            <p class="slide-subtitle">Why do modern engineering systems increasingly favour digital single-bus sensors
+              over raw analog voltages?</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card" style="border-top: 4px solid #fbbf24;">
+                <div class="card-title">
+                  <span style="color: #fbbf24;">⚡ Week 5: Analogue Sensor (Potentiometer / Thermistor)</span>
+                </div>
+                <ul style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>Signal Type:</strong> Continuous, smooth electrical voltage between 0.0V and 5.0V.</li>
+                  <li><strong>Microcontroller Requirement:</strong> Must connect to a dedicated ADC pin (e.g., Arduino
+                    A0–A5) with internal sample-and-hold circuitry.</li>
+                  <li><strong>Noise Susceptibility:</strong> High. Long cable runs pick up electromagnetic interference
+                    (EMI), shifting readings unpredictably.</li>
+                  <li><strong>Calibration:</strong> Microcontroller firmware must convert raw voltage to temperature
+                    using Steinhart-Hart polynomial math.</li>
+                  <li><strong>Pin Efficiency:</strong> 1 physical analog pin required for <em>every single
+                      variable</em>.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="card highlight" style="border-top: 4px solid var(--accent-cyan);">
+                <div class="card-title">
+                  <span style="color: var(--accent-cyan);">📡 Week 6: Digital Single-Bus Sensor (DHT11)</span>
+                </div>
+                <ul style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>Signal Type:</strong> Discrete pulses of high/low voltages representing binary 1s and 0s.
+                  </li>
+                  <li><strong>Microcontroller Requirement:</strong> Connects to <em>any</em> standard Digital I/O pin
+                    (e.g., Pin 2) — no ADC hardware needed!</li>
+                  <li><strong>Noise Immunity:</strong> Robust. Minor voltage fluctuations do not corrupt digital pulses
+                    as long as HIGH/LOW thresholds are recognized.</li>
+                  <li><strong>Factory Calibrated:</strong> Internal OTP memory contains calibration constants applied
+                    directly inside the sensor package.</li>
+                  <li><strong>Pin Efficiency:</strong> Both Temperature AND Humidity stream across a <em>single physical
+                      data wire</em>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 14px 18px; background: rgba(15, 23, 42, 0.75);">
+              <div style="font-weight: 700; color: #ffffff; font-size: 0.92rem; margin-bottom: 6px;">
+                💡 Key Engineering Takeaway
+              </div>
+              <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
+                By moving the Analog-to-Digital Converter (ADC) directly inside the sensor body, the DHT11 eliminates
+                signal degradation caused by cable resistance and electrical noise, while delivering <strong>two
+                  calibrated engineering measurements over one digital pin</strong>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 6: Part 2 — Datasheet Investigation
+             ========================================== -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span class="slide-tag">Part 2 • Guided Investigation (20 Mins)</span>
+                <h2 class="slide-title">Datasheet Investigation: Your Engineering Mission</h2>
+                <p class="slide-subtitle">Access the authentic technical datasheets below and locate the core
+                  specifications:</p>
+              </div>
+              <div class="slide-timer-box">
+                <span style="font-size: 0.78rem; color: #fbbf24; font-weight: 700;">⏱️ HUNT TIMER:</span>
+                <div class="timer-widget" data-duration="20"
+                  style="display: inline-flex; align-items: center; gap: 6px;">
+                  <span class="timer-display"
+                    style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.95rem;">20:00</span>
+                  <button class="timer-toggle btn btn-secondary"
+                    style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+                  <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="card"
+              style="padding: 14px 18px; background: rgba(0, 151, 157, 0.12); border-color: var(--accent-arduino); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">🔗 Official Datasheet &amp;
+                  Reference Sources:</span>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                  Open both links in a new tab to find your answers:
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <a href="https://www.mouser.com/datasheet/2/758/DHT11-Technical-Data-Sheet-Translated-Version-1143054.pdf?srsltid=AU7gw4UtSmKTBWFpY7q0RqaAe71zSdzN_Q77EpHe-EN5S1Y7TGJTY6rY"
+                  target="_blank" rel="noopener noreferrer" class="btn btn-primary"
+                  style="padding: 8px 14px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
+                  📄 Mouser DHT11 Datasheet (PDF) ↗
+                </a>
+                <a href="https://components101.com/sensors/dht11-temperature-sensor" target="_blank"
+                  rel="noopener noreferrer" class="btn btn-secondary"
+                  style="padding: 8px 14px; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px;">
+                  🌐 Components101 Sensor Guide ↗
+                </a>
+              </div>
+            </div>
+
+            <div class="grid-3col">
+              <div class="card">
+                <div class="card-title">🔍 1. Device Information</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px;">
+                  <li>Who manufactures the DHT11? (e.g. Aosong / D-Robotics)</li>
+                  <li>What is the primary product category?</li>
+                  <li>Why does the package have a perforated plastic grill?</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <div class="card-title">⚡ 2. Electrical Characteristics</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px;">
+                  <li>What is the allowable DC supply voltage range?</li>
+                  <li>What is the maximum measuring current (mA)?</li>
+                  <li>What is the standby sleep current (µA)?</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <div class="card-title">📌 3. Connections &amp; Pins</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px;">
+                  <li>How many pins exist on the bare sensor package?</li>
+                  <li>What is the purpose of Pin 1, 2, 3, and 4?</li>
+                  <li>Why is Pin 3 labeled "NC" (No Connection)?</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">📊 4. Performance Specifications</div>
+                <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.55; padding-left: 18px;">
+                  <li>What is the temperature measurement range and accuracy?</li>
+                  <li>What is the humidity measurement range and resolution?</li>
+                  <li>What is the minimum sampling period (how often can you poll it)?</li>
+                </ul>
+              </div>
+
+              <div class="card" style="border-left: 4px solid var(--accent-cyan);">
+                <div class="card-title">✏️ Engineering Challenge: Sketch &amp; Justify</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">
+                  In your engineering workbook, sketch the sensor connected to an Arduino Uno. <strong>Annotate every
+                    wire:</strong> explain why each pin connects where it does, and why a pull-up resistor is required
+                  on
+                  the Data line.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 7: DHT11 Datasheet Findings: Pinout & Specs
+             ========================================== -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <span class="slide-tag">Technical Verification • Verified Findings</span>
+            <h2 class="slide-title">DHT11 Datasheet Findings: Pinout &amp; Electrical Specs</h2>
+            <p class="slide-subtitle">Here is what the manufacturer datasheet officially states for electrical and
+              mechanical design:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div>
+                <div class="card highlight" style="margin-bottom: 12px;">
+                  <div class="card-title">📌 Pin Connection Summary</div>
+                  <table class="spec-table">
+                    <thead>
+                      <tr>
+                        <th>Pin #</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Arduino Connection</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Pin 1</strong></td>
+                        <td><code style="color: #38bdf8;">VDD / VCC</code></td>
+                        <td>Power Supply (3.3V to 5.5V DC)</td>
+                        <td>Arduino <strong>5V</strong> (or 3.3V)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pin 2</strong></td>
+                        <td><code style="color: #34d399;">DATA</code></td>
+                        <td>Serial Single-Bus Bidirectional</td>
+                        <td>Arduino <strong>Digital Pin 2</strong></td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pin 3</strong></td>
+                        <td><code style="color: #94a3b8;">NC</code></td>
+                        <td>Null / Not Connected</td>
+                        <td>Leave disconnected (floating)</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Pin 4</strong></td>
+                        <td><code style="color: #f87171;">GND</code></td>
+                        <td>Ground (0V Reference)</td>
+                        <td>Arduino <strong>GND</strong></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="card" style="background: rgba(15, 23, 42, 0.7);">
+                  <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5;">
+                    ⚠️ <strong>Breakout Module Note:</strong> If using a 3-pin PCB module (marked <code>S, +, -</code>
+                    or
+                    <code>VCC, GND, OUT</code>), the 3rd unused pin has been removed, and an onboard SMD 10kΩ pull-up
+                    resistor is already soldered onto the board!
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="card" style="height: 100%;">
+                  <div class="card-title">⚡ Electrical Limits &amp; Pull-Up Resistor</div>
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="background: rgba(30, 41, 59, 0.5); padding: 10px 14px; border-radius: 8px;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem;">Voltage Range: 3.5V to 5.5V DC
+                      </div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted);">Recommended supply is 5.0V for reliable
+                        1-wire pulse edge transitions.</div>
+                    </div>
+
+                    <div style="background: rgba(30, 41, 59, 0.5); padding: 10px 14px; border-radius: 8px;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem;">Current Consumption: 0.5mA to
+                        2.5mA</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted);">Extremely low power; standby sleep
+                        current
+                        is just 100µA (ideal for battery systems).</div>
+                    </div>
+
+                    <div
+                      style="background: rgba(0, 151, 157, 0.1); border: 1px solid var(--accent-arduino); padding: 12px 14px; border-radius: 8px;">
+                      <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.9rem;">
+                        🧲 Why is a 4.7kΩ–10kΩ Pull-Up Resistor Needed?
+                      </div>
+                      <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-top: 4px;">
+                        The Data pin operates in <strong>open-drain</strong> mode. When neither the Arduino nor the
+                        DHT11
+                        is actively pulling the line to GND (0V), the pull-up resistor gently holds the line at HIGH
+                        (+5V). Without it, the line floats unpredictably and communication fails completely.
+                      </p>
+                    </div>
+
+                    <div style="background: rgba(30, 41, 59, 0.5); padding: 10px 14px; border-radius: 8px;">
+                      <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem;">Minimum Sampling Period: 1–2
+                        Seconds</div>
+                      <div style="font-size: 0.8rem; color: var(--text-muted);">The internal thermistor and OTP chip
+                        require ≥1000ms between reading cycles. Polling faster yields cached or corrupt values!</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 8: 40-Bit Single-Bus Protocol & Timing
+             ========================================== -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <span class="slide-tag">Protocol Timing • Under The Hood</span>
+            <h2 class="slide-title">The 40-Bit Single-Bus Protocol &amp; Checksum</h2>
+            <p class="slide-subtitle">How does an entire environmental telemetry reading travel across a single wire in
+              under 5 milliseconds?</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="card highlight" style="padding: 16px;">
+              <div class="card-title">📦 Anatomy of the 40-Bit (5-Byte) Data Packet</div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+                Every time the Arduino requests data, the DHT11 clocks out exactly 40 digital bits organized into 5
+                sequential bytes:
+              </p>
+
+              <div class="packet-bit-grid">
+                <div class="packet-byte-box">
+                  <div class="packet-byte-label">Byte 1 (8 bits)</div>
+                  <div class="packet-byte-val">RH Integral</div>
+                  <div class="packet-byte-hex">e.g. 45% (0x2D)</div>
+                </div>
+                <div class="packet-byte-box">
+                  <div class="packet-byte-label">Byte 2 (8 bits)</div>
+                  <div class="packet-byte-val">RH Decimal</div>
+                  <div class="packet-byte-hex">e.g. 0 (0x00)</div>
+                </div>
+                <div class="packet-byte-box">
+                  <div class="packet-byte-label">Byte 3 (8 bits)</div>
+                  <div class="packet-byte-val">Temp Integral</div>
+                  <div class="packet-byte-hex">e.g. 24°C (0x18)</div>
+                </div>
+                <div class="packet-byte-box">
+                  <div class="packet-byte-label">Byte 4 (8 bits)</div>
+                  <div class="packet-byte-val">Temp Decimal</div>
+                  <div class="packet-byte-hex">e.g. 0 (0x00)</div>
+                </div>
+                <div class="packet-byte-box checksum">
+                  <div class="packet-byte-label" style="color: #34d399;">Byte 5 (Checksum)</div>
+                  <div class="packet-byte-val" style="color: #34d399;">Parity Sum</div>
+                  <div class="packet-byte-hex" style="color: #34d399;">Byte 1+2+3+4</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2col" style="margin-top: 4px;">
+              <div class="card">
+                <div class="card-title">🤝 The 3-Stage Bus Handshake</div>
+                <ol style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>Start Signal:</strong> Arduino pulls the Data line LOW for at least <strong>18ms</strong>,
+                    then lets it rise HIGH for 20–40µs to wake the sensor.</li>
+                  <li><strong>Sensor Response:</strong> DHT11 detects the wake-up, pulls the line LOW for 80µs, then
+                    HIGH for 80µs to signal "I am ready".</li>
+                  <li><strong>Data Transmission:</strong> DHT11 sends 40 pulses. A <strong>'0' bit</strong> is a 26–28µs
+                    HIGH pulse; a <strong>'1' bit</strong> is a 70µs HIGH pulse.</li>
+                </ol>
+              </div>
+
+              <div class="card" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4);">
+                <div class="card-title" style="color: #34d399;">🛡️ Checksum Verification Math</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px;">
+                  The 5th byte guards against corruption caused by electrical spikes or wire vibration:
+                </p>
+                <div class="code-block" style="padding: 10px 14px; font-size: 0.82rem;">
+                  <span class="code-comment">// Verify parity byte</span><br>
+                  <span class="code-type">uint8_t</span> expectedSum = Byte1 + Byte2 + Byte3 + Byte4;<br>
+                  <span class="code-keyword">if</span> (Byte5 == (expectedSum &amp; <span class="code-num">0xFF</span>))
+                  {<br>
+                  &nbsp;&nbsp;<span class="code-comment">// Packet is 100% valid!</span><br>
+                  } <span class="code-keyword">else</span> {<br>
+                  &nbsp;&nbsp;<span class="code-comment">// Error: Discard corrupted packet</span><br>
+                  }
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+                  This is why using the <strong>Adafruit DHT library</strong> is best practice: it handles microsecond
+                  pulse timing and parity checks for us automatically!
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 9: Part 3 — Wokwi Simulation Setup
+             ========================================== -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <span class="slide-tag">Part 3 • Virtual Simulation Setup</span>
+            <h2 class="slide-title">Wokwi Circuit Design &amp; Breadboard Simulation</h2>
+            <p class="slide-subtitle">Construct the virtual prototype before testing physical components on the lab
+              bench</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="card"
+              style="padding: 14px 18px; background: rgba(0, 151, 157, 0.12); border-color: var(--accent-arduino); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <span style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">⚡ Ready-To-Run Wokwi Project:</span>
+                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">
+                  Pre-configured with Arduino Uno + DHT22/DHT11 sensor and serial telemetry probe:
+                </p>
+              </div>
+              <a href="https://wokwi.com/projects/477238708272190465" target="_blank" rel="noopener noreferrer"
+                class="btn btn-primary"
+                style="padding: 8px 16px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;">
+                🚀 Open DHT_Tester.ino on Wokwi ↗
+              </a>
+            </div>
+
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🔌 Required Wiring Connections</div>
+                <ul style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.65; padding-left: 18px;">
+                  <li><strong>VCC (Pin 1):</strong> Connect to Arduino <strong>5V</strong> rail (Red wire).</li>
+                  <li><strong>DATA (Pin 2):</strong> Connect to Arduino <strong>Digital Pin 2</strong> (Green/Yellow
+                    wire).</li>
+                  <li><strong>NC (Pin 3):</strong> Leave unconnected.</li>
+                  <li><strong>GND (Pin 4):</strong> Connect to Arduino <strong>GND</strong> rail (Black/Blue wire).</li>
+                  <li><strong>Pull-Up Resistor:</strong> Connect a <strong>10kΩ resistor</strong> between 5V and Pin 2
+                    (DATA) if using a 4-pin bare sensor.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <div class="card-title">✅ Pre-Simulation Safety Checklist</div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <div
+                    style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>☑️</span>
+                    <div><strong>No short circuits:</strong> Ensure 5V and GND do not touch at any breadboard contact
+                      point.</div>
+                  </div>
+                  <div
+                    style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>☑️</span>
+                    <div><strong>Digital Pin Allocation:</strong> Pin 2 selected to avoid conflict with onboard UART
+                      Serial (Pins 0/1).</div>
+                  </div>
+                  <div
+                    style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>☑️</span>
+                    <div><strong>Interactive Controls:</strong> In Wokwi, click the sensor during runtime to reveal the
+                      temperature &amp; humidity test sliders!</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 10: Installing the Adafruit DHT Library
+             ========================================== -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <span class="slide-tag">Tooling &amp; Software • Dependency Setup</span>
+            <h2 class="slide-title">Installing the Adafruit DHT Sensor Library</h2>
+            <p class="slide-subtitle">Follow these exact steps in the Arduino IDE (or Wokwi Library Manager) to include
+              the required driver:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="image-showcase-card">
+                <img src="images/search dht sensor.png" alt="Search DHT Sensor in Arduino Library Manager">
+                <div class="image-caption">
+                  <strong>Step 1:</strong> Open Library Manager (<kbd>Ctrl+Shift+I</kbd>), type <code
+                    style="color: var(--accent-cyan);">DHT sensor</code> into the search box.
+                </div>
+              </div>
+
+              <div class="image-showcase-card">
+                <img src="images/search-result.png" alt="Adafruit DHT sensor library search result">
+                <div class="image-caption">
+                  <strong>Step 2:</strong> Select <strong>DHT sensor library by Adafruit</strong> and click
+                  <strong>INSTALL</strong>. When prompted for dependencies, click <strong>"Install All"</strong>!
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 12px 18px; background: rgba(15, 23, 42, 0.75);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 1.3rem;">💡</span>
+                <div style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5;">
+                  <strong>Why "Install All"?</strong> The Adafruit DHT library relies on the underlying <em>Adafruit
+                    Unified Sensor</em> driver framework. Installing all dependencies ensures seamless floating-point
+                  conversions and header compatibility.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 11: Loading the DHTtester Example Code
+             ========================================== -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <span class="slide-tag">Firmware Template • Example Sketch</span>
+            <h2 class="slide-title">Loading &amp; Configuring `DHTtester.ino`</h2>
+            <p class="slide-subtitle">Locate the official test sketch in your examples menu and configure it for Pin 2:
+            </p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="image-showcase-card">
+                <img src="images/how-to-find-example.png" alt="Opening DHTtester example from File menu">
+                <div class="image-caption">
+                  <strong>Navigation:</strong> Go to <strong>File → Examples → DHT sensor library → DHTtester</strong>.
+                </div>
+              </div>
+
+              <div>
+                <div class="card highlight" style="margin-bottom: 12px;">
+                  <div class="card-title">⚙️ Essential Configuration Lines</div>
+                  <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px;">
+                    By default, the sketch might enable <code>DHT22</code>. Adjust the pre-processor macros at the top
+                    of
+                    the file:
+                  </p>
+                  <div class="code-block" style="font-size: 0.82rem;">
+                    <span class="code-keyword">#define</span> DHTPIN <span class="code-num">2</span> <span
+                      class="code-comment">// Digital pin connected to DHT sensor</span><br><br>
+                    <span class="code-comment">// Uncomment the sensor type you are using:</span><br>
+                    <span class="code-keyword">#define</span> DHTTYPE DHT11 <span class="code-comment">// DHT
+                      11</span><br>
+                    <span class="code-comment">//#define DHTTYPE DHT22 // DHT 22 (AM2302)</span><br>
+                    <span class="code-comment">//#define DHTTYPE DHT21 // DHT 21 (AM2301)</span><br><br>
+                    <span class="code-type">DHT</span> dht(DHTPIN, DHTTYPE);
+                  </div>
+                </div>
+
+                <div class="card" style="background: rgba(15, 23, 42, 0.7);">
+                  <div style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.5;">
+                    💡 <strong>What does `DHT dht(DHTPIN, DHTTYPE)` do?</strong><br>
+                    It instantiates a C++ object named <code>dht</code> representing the physical sensor, configuring
+                    the
+                    library's timing engine to match the DHT11's specific microsecond pulse timings.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 12: Interactive DHT11 Simulator
+             ========================================== -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <span class="slide-tag">Interactive Telemetry Lab • Live Serial Telemetry</span>
+            <h2 class="slide-title">Interactive DHT11 Sensor &amp; Telemetry Simulator</h2>
+            <p class="slide-subtitle">Adjust temperature and humidity sliders to observe real-time 40-bit frame decoding
+              and live Arduino Serial Monitor output:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <!-- Controls Column -->
+              <div class="sim-panel">
+                <div
+                  style="font-size: 0.95rem; font-weight: 700; color: #ffffff; margin-bottom: 14px; display: flex; justify-content: space-between;">
+                  <span>🎛️ Virtual Atmospheric Environment</span>
+                  <span id="sim-timestamp"
+                    style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-cyan);">Running</span>
+                </div>
+
+                <!-- Temperature Slider -->
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>🌡️ Temperature:</span>
+                    <span class="slider-val" id="disp-temp-c">24.0°C</span>
+                  </div>
+                  <input type="range" id="sim-temp-slider" min="0" max="50" step="0.5" value="24" class="range-input">
+                  <div
+                    style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">
+                    <span>0°C (Min)</span>
+                    <span style="color: #38bdf8;">DHT11 Operating Range (0–50°C)</span>
+                    <span>50°C (Max)</span>
+                  </div>
+                </div>
+
+                <!-- Humidity Slider -->
+                <div class="slider-group">
+                  <div class="slider-header">
+                    <span>💧 Relative Humidity:</span>
+                    <span class="slider-val" id="disp-hum-val">45.0%</span>
+                  </div>
+                  <input type="range" id="sim-hum-slider" min="20" max="90" step="0.5" value="45" class="range-input">
+                  <div
+                    style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono);">
+                    <span>20% RH</span>
+                    <span style="color: #34d399;">DHT11 Range (20–90% RH)</span>
+                    <span>90% RH</span>
+                  </div>
+                </div>
+
+                <!-- Quick Presets -->
+                <div style="margin-top: 10px;">
+                  <div
+                    style="font-size: 0.76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+                    Test Scenario Presets:
+                  </div>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-secondary" onclick="window.applyDhtPreset(22, 45)"
+                      style="padding: 4px 8px; font-size: 0.75rem;">🏢 Room Ambient (22°C / 45%)</button>
+                    <button class="btn btn-secondary" onclick="window.applyDhtPreset(27.5, 55)"
+                      style="padding: 4px 8px; font-size: 0.75rem;">⚠️ Laptop Body Warmth (27.5°C / 55%)</button>
+                    <button class="btn btn-secondary" onclick="window.applyDhtPreset(32.5, 78)"
+                      style="padding: 4px 8px; font-size: 0.75rem;">🚨 Laptop Fan Exhaust (32.5°C / 78%)</button>
+                  </div>
+                </div>
+
+                <!-- 40-Bit Frame Inspector -->
+                <div style="margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
+                  <div style="font-size: 0.8rem; font-weight: 700; color: #ffffff; margin-bottom: 6px;">
+                    📡 40-Bit Packet Decoding on Digital Pin 2:
+                  </div>
+                  <div class="packet-bit-grid" style="font-size: 0.78rem;">
+                    <div class="packet-byte-box">
+                      <div class="packet-byte-label">RH Int</div>
+                      <div class="packet-byte-val" id="pkt-rh-int">45</div>
+                      <div class="packet-byte-hex" id="pkt-rh-int-hex">0x2D</div>
+                    </div>
+                    <div class="packet-byte-box">
+                      <div class="packet-byte-label">RH Dec</div>
+                      <div class="packet-byte-val" id="pkt-rh-dec">0</div>
+                      <div class="packet-byte-hex" id="pkt-rh-dec-hex">0x00</div>
+                    </div>
+                    <div class="packet-byte-box">
+                      <div class="packet-byte-label">T Int</div>
+                      <div class="packet-byte-val" id="pkt-t-int">24</div>
+                      <div class="packet-byte-hex" id="pkt-t-int-hex">0x18</div>
+                    </div>
+                    <div class="packet-byte-box">
+                      <div class="packet-byte-label">T Dec</div>
+                      <div class="packet-byte-val" id="pkt-t-dec">0</div>
+                      <div class="packet-byte-hex" id="pkt-t-dec-hex">0x00</div>
+                    </div>
+                    <div class="packet-byte-box checksum">
+                      <div class="packet-byte-label" style="color: #34d399;">Checksum</div>
+                      <div class="packet-byte-val" id="pkt-chk" style="color: #34d399;">69</div>
+                      <div class="packet-byte-hex" id="pkt-chk-hex" style="color: #34d399;">0x45 ✓</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Serial Monitor Column -->
+              <div class="sim-panel" style="display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span
+                      style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                    <span style="font-size: 0.88rem; font-weight: 700; color: #ffffff;">Serial Monitor — COM3 (9600
+                      baud)</span>
+                  </div>
+                  <div style="display: flex; gap: 6px;">
+                    <button class="btn btn-secondary" onclick="window.clearDhtSerial()"
+                      style="padding: 2px 8px; font-size: 0.72rem;">Clear</button>
+                    <button class="btn btn-secondary" id="btn-toggle-telemetry" onclick="window.toggleDhtTelemetry()"
+                      style="padding: 2px 8px; font-size: 0.72rem;">Pause Stream</button>
+                  </div>
+                </div>
+
+                <div class="serial-terminal" id="dht-serial-terminal">
+                  <div class="serial-line header">DHTxx test!</div>
+                  <div class="serial-line sys">[SYSTEM] Adafruit Unified Sensor Initialised on Pin 2</div>
+                  <div class="serial-line sys">[SYSTEM] Bus pull-up detected. Starting 2000ms telemetry cycle...</div>
+                </div>
+
+                <div
+                  style="margin-top: 10px; display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted);">
+                  <span>Sampling Period: <strong>2.0 seconds</strong></span>
+                  <span id="disp-calc-summary" style="color: var(--accent-cyan); font-family: var(--font-mono);">T:
+                    24.0°C (75.2°F) | RH: 45.0%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 13: Firmware Breakdown
+             ========================================== -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <span class="slide-tag">Firmware Architecture • Line-by-Line</span>
+            <h2 class="slide-title">Reading the Sensor: The Arduino Code Explained</h2>
+            <p class="slide-subtitle">How the official driver abstracts complex microsecond pulse decoding into clean
+              C++
+              function calls:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="code-block" style="font-size: 0.8rem; height: 100%;">
+                <span class="code-keyword">#include</span> <span class="code-string">"DHT.h"</span><br><br>
+                <span class="code-keyword">#define</span> DHTPIN <span class="code-num">2</span><br>
+                <span class="code-keyword">#define</span> DHTTYPE DHT11<br><br>
+                <span class="code-type">DHT</span> dht(DHTPIN, DHTTYPE);<br><br>
+                <span class="code-type">void</span> <span class="code-func">setup</span>() {<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">begin</span>(<span
+                  class="code-num">9600</span>);<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">println</span>(<span
+                  class="code-string">F("DHTxx test!")</span>);<br>
+                &nbsp;&nbsp;dht.<span class="code-func">begin</span>(); <span class="code-comment">// Prepares pin &amp;
+                  bus timing</span><br>
+                }<br><br>
+                <span class="code-type">void</span> <span class="code-func">loop</span>() {<br>
+                &nbsp;&nbsp;<span class="code-func">delay</span>(<span class="code-num">2000</span>); <span
+                  class="code-comment">// Wait 2s between readings</span><br><br>
+                &nbsp;&nbsp;<span class="code-type">float</span> h = dht.<span
+                  class="code-func">readHumidity</span>();<br>
+                &nbsp;&nbsp;<span class="code-type">float</span> t = dht.<span
+                  class="code-func">readTemperature</span>();<br><br>
+                &nbsp;&nbsp;<span class="code-comment">// Check if read failed and exit early:</span><br>
+                &nbsp;&nbsp;<span class="code-keyword">if</span> (<span class="code-func">isnan</span>(h) || <span
+                  class="code-func">isnan</span>(t)) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-type">Serial</span>.<span
+                  class="code-func">println</span>(<span class="code-string">F("Failed to read from DHT
+                  sensor!")</span>);<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span>;<br>
+                &nbsp;&nbsp;}<br><br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">print</span>(<span
+                  class="code-string">F("Humidity: ")</span>);<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">print</span>(h);<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">print</span>(<span
+                  class="code-string">F("% Temperature: ")</span>);<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">print</span>(t);<br>
+                &nbsp;&nbsp;<span class="code-type">Serial</span>.<span class="code-func">println</span>(<span
+                  class="code-string">F("°C")</span>);<br>
+                }
+              </div>
+
+              <div>
+                <div class="card" style="margin-bottom: 12px;">
+                  <div class="card-title">🔍 Critical Code Anatomy</div>
+                  <ul style="font-size: 0.84rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                    <li><strong>`#include "DHT.h"`:</strong> Loads the precompiled driver containing bus handshake
+                      protocols and timing routines.</li>
+                    <li><strong>`dht.begin()`:</strong> Configures Pin 2 as input with pull-up and primes the timer
+                      interrupt registers.</li>
+                    <li><strong>`isnan(h)`:</strong> Stands for <em>"is Not-a-Number"</em>. If a parity checksum fails
+                      or
+                      a wire disconnects, the library returns <code>NaN</code> instead of crashing the program!</li>
+                    <li><strong>`delay(2000)`:</strong> Essential! Calling <code>readTemperature()</code> faster than
+                      every 1000–2000ms will read outdated internal registers or generate checksum faults.</li>
+                  </ul>
+                </div>
+
+                <div class="card" style="border-left: 4px solid var(--accent-arduino);">
+                  <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; margin-bottom: 4px;">
+                    💡 Professional Optimization: Non-Blocking Timers
+                  </div>
+                  <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                    While <code>delay(2000)</code> is simple for bench testing, production firmware should use
+                    <code>millis()</code> timers so the Arduino can continue monitoring emergency stop buttons and
+                    flashing warning LEDs without pausing the CPU!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 14: Part 4 — Physical Breadboard Build
+             ========================================== -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span class="slide-tag">Part 4 • Hardware Implementation (20 Mins)</span>
+                <h2 class="slide-title">Physical Breadboard Build &amp; Bench Testing</h2>
+                <p class="slide-subtitle">Transfer your verified simulation design to physical Arduino Uno hardware on
+                  the bench:</p>
+              </div>
+              <div class="slide-timer-box">
+                <span style="font-size: 0.78rem; color: #fbbf24; font-weight: 700;">⏱️ BUILD TIMER:</span>
+                <div class="timer-widget" data-duration="20"
+                  style="display: inline-flex; align-items: center; gap: 6px;">
+                  <span class="timer-display"
+                    style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.95rem;">20:00</span>
+                  <button class="timer-toggle btn btn-secondary"
+                    style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+                  <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card highlight">
+                <div class="card-title">🔌 Step-by-Step Bench Assembly Protocol</div>
+                <ol style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>Disconnect USB Power:</strong> Never insert or rewire sensors on a live, powered
+                    breadboard.
+                  </li>
+                  <li><strong>Mount the DHT11:</strong> Position the sensor firmly across separate breadboard rows.</li>
+                  <li><strong>Wire Power &amp; Ground:</strong> Connect Pin 1 to Arduino 5V; connect Pin 4 to Arduino
+                    GND.
+                  </li>
+                  <li><strong>Wire Signal &amp; Pull-Up:</strong> Connect Pin 2 to Arduino Digital Pin 2. Insert a 10kΩ
+                    resistor across Pin 1 and Pin 2 (if using a 4-pin bare sensor).</li>
+                  <li><strong>Plug in USB &amp; Upload:</strong> Open the Arduino IDE, confirm Port and Board, and click
+                    <strong>Upload (Ctrl+U)</strong>.
+                  </li>
+                  <li><strong>Open Serial Monitor:</strong> Set the baud rate dropdown to <strong>9600 baud</strong>.
+                  </li>
+                </ol>
+              </div>
+
+              <div>
+                <div class="card" style="margin-bottom: 12px;">
+                  <div class="card-title">🧪 Thermal Excitation Testing</div>
+                  <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px;">
+                    Once serial data is streaming steadily, test physical sensor response:
+                  </p>
+                  <ul style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.6; padding-left: 18px;">
+                    <li><strong>Breath Test:</strong> Gently breathe warm exhalation onto the plastic grill. Watch
+                      humidity
+                      spike rapidly from ~45% to over 75% RH within 2–4 seconds!</li>
+                    <li><strong>Laptop Heat Test:</strong> Hold the sensor near your laptop's cooling fan exhaust vent
+                      or
+                      warm power brick. Watch the temperature steadily climb past 26°C and into the 30°C+ critical zone!
+                    </li>
+                    <li><strong>Chassis Proximity Test:</strong> Place the sensor near your laptop's warm keyboard or
+                      underside to observe a gradual, steady temperature rise without touching circuit contacts.</li>
+                  </ul>
+                </div>
+
+                <div class="card" style="border-left: 4px solid #ef4444;">
+                  <div class="card-title" style="color: #f87171;">🛠️ Common Bench Faults &amp; Fixes</div>
+                  <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                    • <strong>"Failed to read from DHT sensor!":</strong> Check loose jumper wire on Pin 2, verify
+                    pull-up
+                    resistor, or check that <code>DHTTYPE</code> is set to <code>DHT11</code> (not DHT22).<br>
+                    • <strong>Gibberish in Serial Monitor:</strong> Baud rate mismatch! Change Serial Monitor baud rate
+                    from 115200 to <strong>9600</strong>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 15: Part 5 — Mid-Unit Capstone Challenge
+             ========================================== -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <span class="slide-tag">Part 5 • Mid-Unit Capstone Challenge (35 Mins)</span>
+                <h2 class="slide-title">Team Challenge: Overheating Equipment Cabinet Protection</h2>
+                <p class="slide-subtitle">Design an industrial environmental monitoring system prototype with
+                  multi-state
+                  decision logic:</p>
+              </div>
+              <div class="slide-timer-box">
+                <span style="font-size: 0.78rem; color: #fbbf24; font-weight: 700;">⏱️ TEAM CHALLENGE:</span>
+                <div class="timer-widget" data-duration="35"
+                  style="display: inline-flex; align-items: center; gap: 6px;">
+                  <span class="timer-display"
+                    style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.95rem;">35:00</span>
+                  <button class="timer-toggle btn btn-secondary"
+                    style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+                  <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-body">
+            <div class="card highlight" style="border-left: 4px solid var(--accent-arduino); margin-bottom: 8px;">
+              <div style="font-size: 1.05rem; font-weight: 700; color: #ffffff; margin-bottom: 6px;">
+                🏭 Industrial Problem Statement: Server &amp; Control Cabinet Failure
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55;">
+                An automated factory has experienced unexpected inverter shutdowns due to severe overheating inside an
+                enclosed equipment cabinet. Management has commissioned your team to prototype an <strong>embedded
+                  safety monitoring system</strong> that continuously evaluates temperature and humidity, detects unsafe
+                conditions, and responds appropriately using multiple operating states.
+              </p>
+              <div
+                style="margin-top: 8px; font-size: 0.82rem; color: var(--accent-cyan); display: flex; align-items: center; gap: 6px;">
+                <span>💻</span>
+                <span><strong>Classroom Verification Note:</strong> You can easily test every
+                  state at your desk using ambient room air and your laptop's cooling exhaust vent!</span>
+              </div>
+            </div>
+
+            <div class="grid-3col">
+              <div class="card" style="border-top: 4px solid #10b981;">
+                <div style="font-size: 1.2rem; margin-bottom: 4px;">🟢 State 1: NORMAL</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; margin-bottom: 4px;">Temp &lt; 26°C
+                </div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                  <strong>Nominal Room Ambient (~20°C–24°C):</strong> Safe operating envelope. Steady Green LED
+                  heartbeat status. Routine telemetry logging to Serial.
+                </div>
+              </div>
+
+              <div class="card" style="border-top: 4px solid #f59e0b;">
+                <div style="font-size: 1.2rem; margin-bottom: 4px;">🟡 State 2: WARNING</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; margin-bottom: 4px;">26°C ≤ Temp &lt;
+                  30°C</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                  <strong>Elevated Heat (~26°C–29°C):</strong> Tested by positioning the sensor near your laptop's warm
+                  keyboard or chassis surface. Amber LED illuminates; warning telemetry alerts dispatched.
+                </div>
+              </div>
+
+              <div class="card" style="border-top: 4px solid #ef4444;">
+                <div style="font-size: 1.2rem; margin-bottom: 4px;">🔴 State 3: CRITICAL</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.88rem; margin-bottom: 4px;">Temp ≥ 30°C or
+                  RH &gt; 75%</div>
+                <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.5;">
+                  <strong>Critical Overheating (&gt;30°C):</strong> Tested by holding the sensor directly in front of
+                  your laptop's cooling exhaust fan vent. Flashing Red LED strobe &amp; emergency alarm.
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="background: rgba(15, 23, 42, 0.7); padding: 12px 16px;">
+              <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.86rem; margin-bottom: 4px;">
+                🧪 Mandatory Boundary Testing Regimes (Classroom Test Matrix):
+              </div>
+              <div style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                Your report must validate behavior across 4 scenarios: <strong>1. Below operating
+                  limits</strong> (Room ambient ~22°C), <strong>2. At exact threshold boundaries</strong> (26.0°C
+                warning boundary &amp; 30.0°C critical boundary), <strong>3. Above critical limits</strong> (Laptop
+                cooling vent airflow ~32°C–36°C), and <strong>4. Sensor fault / incorrect threshold settings</strong>
+                (e.g. inverted logic or disconnected sensor).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 16: Engineering Proposal Deliverables
+             ========================================== -->
+        <section class="slide" id="slide-16">
+          <div class="slide-header">
+            <span class="slide-tag">Engineering Documentation • Capstone Deliverable</span>
+            <h2 class="slide-title">The Engineering Proposal: 6 Required Sections</h2>
+            <p class="slide-subtitle">Document your team's solution to industry-standard engineering documentation
+              practices:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="grid-3col">
+              <div class="card" style="border-left: 3px solid var(--accent-cyan);">
+                <div class="card-title" style="font-size: 0.95rem;">1. Problem Definition</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Define the overheating equipment cabinet problem, the business impact of electrical failures, and the
+                  scope of your embedded prototype.
+                </p>
+              </div>
+
+              <div class="card" style="border-left: 3px solid var(--accent-arduino);">
+                <div class="card-title" style="font-size: 0.95rem;">2. System Design Architecture</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Provide a complete <strong>Circuit Diagram</strong>, <strong>Block Diagram</strong> (Input →
+                  Processing
+                  → Output), and hardware component list.
+                </p>
+              </div>
+
+              <div class="card" style="border-left: 3px solid #fbbf24;">
+                <div class="card-title" style="font-size: 0.95rem;">3. State Machine &amp; Firmware</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Include a <strong>State Transition Diagram</strong>, <strong>Flowchart</strong>, and annotated C++
+                  pseudocode demonstrating the 3 operating states.
+                </p>
+              </div>
+
+              <div class="card" style="border-left: 3px solid #38bdf8;">
+                <div class="card-title" style="font-size: 0.95rem;">4. Threshold Justification</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Explain why your Warning (26°C) and Critical (30°C) limits were chosen for this classroom prototype,
+                  demonstrating how the thresholds allow safe verification using ambient room air, and your devices.
+                </p>
+              </div>
+
+              <div class="card" style="border-left: 3px solid #10b981;">
+                <div class="card-title" style="font-size: 0.95rem;">5. Validation &amp; Test Plan</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Detail a systematic test matrix verifying nominal, warning, and critical transitions, including
+                  handling of disconnected sensor faults (<code>NaN</code>).
+                </p>
+              </div>
+
+              <div class="card" style="border-left: 3px solid #a855f7;">
+                <div class="card-title" style="font-size: 0.95rem;">6. Results &amp; Conclusion</div>
+                <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
+                  Summarize prototype performance observations, discuss response latency, and recommend next design
+                  iterations (e.g. active cooling fans).
+                </p>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 12px 16px; background: rgba(0, 151, 157, 0.08);">
+              <span style="font-size: 0.85rem; color: var(--text-secondary);">
+                📑 <strong>Tip:</strong> You can format your proposal directly into your engineering lab portfolio,
+                Microsoft Word template, or upload to your Teams class notebook.
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 17: Exit Ticket (5 Mins)
+             ========================================== -->
+        <section class="slide" id="slide-17">
+          <div class="slide-header">
+            <span class="slide-tag">Formative Diagnostic • 5-Minute Check</span>
+            <h2 class="slide-title">Exit Ticket: 5 Core Engineering Checkpoints</h2>
+            <p class="slide-subtitle">Confirm your understanding before leaving today's session. Click the correct
+              answer for instant feedback:</p>
+          </div>
+
+          <div class="slide-body">
+            <!-- Score Banner -->
+            <div id="quiz-score-banner"
+              style="padding: 10px 16px; background: rgba(15, 23, 42, 0.9); border-left: 4px solid var(--accent-cyan); border-radius: 8px; font-size: 0.88rem; color: #ffffff;">
+              <strong>Knowledge Diagnostic:</strong> Answer all 5 questions below to complete your Week 6 baseline.
+            </div>
+
+            <!-- Question 1 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <span>1.</span>
+                <span>What essential information is found in a manufacturer sensor datasheet?</span>
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q1')">Step-by-step YouTube video
+                  links and Arduino sketch downloads</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, true, 'q1')">Pinouts, operating voltages,
+                  current ratings, accuracy, and timing protocols</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q1')">Retail sales price and
+                  delivery tracking numbers</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q1')">Only mechanical dimensions of
+                  the plastic housing</button>
+              </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <span>2.</span>
+                <span>Why MUST engineers read the datasheet before connecting power to a device?</span>
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-option" onclick="window.checkQuiz(this, true, 'q2')">To prevent catastrophic
+                  hardware
+                  damage from reverse polarity or overvoltage</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q2')">Because the Arduino IDE
+                  refuses to compile code unless the PDF is opened</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q2')">To check if the device can be
+                  thrown away after a single use</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q2')">Only to check what font was
+                  used
+                  by the technical author</button>
+              </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <span>3.</span>
+                <span>What is the purpose of the DHT11 sensor and how does it output data?</span>
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q3')">It measures barometric air
+                  pressure and outputs continuous 0–5V analog voltage</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, true, 'q3')">It measures temperature and
+                  humidity and outputs calibrated 40-bit digital data</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q3')">It generates sound waves to
+                  detect obstacles using ultrasonic echo</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q3')">It measures light intensity
+                  using an internal photoresistor matrix</button>
+              </div>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <span>4.</span>
+                <span>What is the fundamental difference between an input and an output in an embedded system?</span>
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q4')">Inputs only use analog
+                  signals;
+                  outputs only use digital signals</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q4')">Inputs consume electrical
+                  power; outputs generate electrical power</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, true, 'q4')">Inputs acquire data from the
+                  environment; outputs actuate or signal to the physical world</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q4')">There is no difference; all
+                  pins
+                  perform both functions simultaneously</button>
+              </div>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="quiz-card">
+              <div class="quiz-question">
+                <span>5.</span>
+                <span>Why are defined thresholds and multi-state logic useful in monitoring systems?</span>
+              </div>
+              <div class="quiz-options">
+                <button class="quiz-option" onclick="window.checkQuiz(this, true, 'q5')">They allow the system to
+                  escalate from safe operation to early warning and critical alarms</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q5')">They make the program run 10
+                  times faster by reducing CPU clock cycles</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q5')">They replace the need for
+                  power supplies or pull-up resistors</button>
+                <button class="quiz-option" onclick="window.checkQuiz(this, false, 'q5')">They eliminate the need to
+                  test
+                  sensors on a physical breadboard</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 18: Summary & Unit 6 Progression
+             ========================================== -->
+        <section class="slide" id="slide-18">
+          <div class="slide-header">
+            <span class="slide-tag">Session Debrief • Unit 6 Progression</span>
+            <h2 class="slide-title">The Big Engineering Skill &amp; Next Milestones</h2>
+            <p class="slide-subtitle">Reflect on today's achievement and see how our embedded systems skills are
+              advancing:</p>
+          </div>
+
+          <div class="slide-body">
+            <div class="card highlight" style="border-left: 4px solid var(--accent-cyan); padding: 18px 22px;">
+              <div style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin-bottom: 8px;">
+                🌟 Today's Big Engineering Skill
+              </div>
+              <p style="font-size: 0.98rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 10px;">
+                <em>"A good engineer does not attempt to memorise every sensor, chip, and component in the catalog.
+                  A good engineer knows how to locate, interpret, and confidently apply information from a technical
+                  datasheet."</em>
+              </p>
+              <div style="font-size: 0.86rem; color: var(--accent-cyan);">
+                Today you used the exact same systematic process that professional aerospace, automotive, and consumer
+                electronics engineers use every single day.
+              </div>
+            </div>
+
+            <div class="grid-2col" style="margin-top: 6px;">
+              <div class="card">
+                <div class="card-title">🗺️ Unit 6 Milestone Progress</div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.84rem;">
+                  <div style="color: var(--text-muted);">✅ Week 1: Engineering Baseline &amp; Ohms Law</div>
+                  <div style="color: var(--text-muted);">✅ Week 2: From PC to Embedded Microcontroller</div>
+                  <div style="color: var(--text-muted);">✅ Week 3: Digital Inputs &amp; Bottling Plant Binary Sensors
+                  </div>
+                  <div style="color: var(--text-muted);">✅ Week 4: Actuation, Transistors &amp; Packaging Machine</div>
+                  <div style="color: var(--text-muted);">✅ Week 5: Analogue Inputs, 10-Bit ADC &amp; Telemetry</div>
+                  <div style="color: var(--accent-cyan); font-weight: 700;">🟢 Week 6: Datasheets, DHT11 &amp; Mid-Unit
+                    Cabinet Prototype</div>
+                </div>
+              </div>
+
+              <div class="card" style="border-top: 3px solid #fbbf24;">
+                <div class="card-title">🔮 What's Next in Week 7?</div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary); line-height: 1.55; margin-bottom: 12px;">
+                  Next week we expand our instrumentation capabilities:
+                </p>
+                <ul style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; padding-left: 18px;">
+                  <li><strong>I2C Serial Communication Bus:</strong> Driving LCD and OLED displays using only 2 wires
+                    (SDA &amp; SCL).</li>
+                  <li><strong>Multi-Sensor Bus Networks:</strong> Reading multiple intelligent sensors simultaneously
+                    across shared buses.</li>
+                  <li><strong>Local HMI Display:</strong> Rendering live cabinet telemetry locally without relying on a
+                    laptop USB cable.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: center; justify-content: flex-start; margin-top: 6px;">
+              <a href="../index.html" class="btn btn-secondary" style="padding: 10px 20px; font-size: 0.9rem;">
+                ← Back to Unit 6 Course Hub
+              </a>
+              <button class="btn btn-primary" onclick="window.deckEngine ? window.deckEngine.goToSlide(0) : null"
+                style="padding: 10px 20px; font-size: 0.9rem;">
+                ↺ Restart Week 6 Deck
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Deck Footer -->
+      <footer class="deck-footer">
+        <div class="nav-controls">
+          <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
+          <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
+          <span class="slide-counter" id="slide-counter">1 / 18</span>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;"></div>
+      </footer>
+
+    </div>
+
+    <!-- Slide Matrix / Map Modal -->
+    <div id="slide-matrix-modal" class="modal-overlay">
+      <div class="slide-matrix-card">
+        <div class="slide-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.25rem;">🗺️</span>
+            <div>
+              <h3 style="font-size: 1.1rem; color: #ffffff; margin: 0;">Week 6 Session Slide Matrix</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Click any slide card to jump directly
+                (or press 'M')</p>
+            </div>
+          </div>
+          <button id="close-slide-matrix" class="drawer-close-btn" style="padding: 6px 12px;">✕ Close</button>
+        </div>
+        <div id="slide-matrix-grid" class="slide-matrix-grid">
+          <!-- Populated dynamically by PresentationEngine -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Accessibility & Inclusion Drawer Backdrop -->
+    <div id="a11y-backdrop"></div>
+
+    <!-- Accessibility & Neurodiversity Side-Drawer -->
+    <aside id="a11y-drawer">
+      <div class="a11y-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <h3 style="font-size: 1.05rem; color: #ffffff; margin: 0;">Accessibility &amp; Inclusion</h3>
+        </div>
+        <button id="close-a11y-drawer" class="drawer-close-btn" style="padding: 4px 10px;">✕</button>
+      </div>
+
+      <div class="a11y-body">
+        <!-- Speech Synthesis (TTS) -->
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>🔊 Web Speech Slide Narration</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="a11y-speak-active-slide" class="btn btn-secondary"
+              style="flex: 1; padding: 8px 12px; font-size: 0.86rem;">
+              🔊 Read Slide Aloud
+            </button>
+            <button id="a11y-stop-speech" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.86rem;">
+              ⏹️ Stop
+            </button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Narration Speed:</span>
+            <span id="a11y-speech-rate-val"
+              style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--accent-cyan);">1.0x</span>
+          </div>
+          <input type="range" id="a11y-speech-rate" min="0.75" max="1.5" step="0.05" value="1.0" class="a11y-slider" />
+        </div>
+
+        <!-- Bionic Reading Mode -->
+        <div class="a11y-switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.88rem; color: #ffffff;">⚡ Bionic Fast-Scan</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Bold first letters for faster reading</div>
+          </div>
+          <input type="checkbox" id="a11y-bionic-toggle"
+            style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        </div>
+
+        <!-- Typography & Dyslexia Toolbar -->
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>📖 Font Family</span>
+          </div>
+          <select id="a11y-font-select" class="a11y-select">
+            <option value="default">Inter (Default Crisp)</option>
+            <option value="opendyslexic">OpenDyslexic (Dyslexia Friendly)</option>
+            <option value="system">System UI (Clean Sans-Serif)</option>
+          </select>
+        </div>
+
+        <!-- High Contrast & Themes -->
+        <div class="a11y-group">
+          <div class="a11y-label">
+            <span>🎨 High Contrast &amp; Palette</span>
+          </div>
+          <select id="a11y-theme-select" class="a11y-select">
+            <option value="default">Dark Engineering (Default)</option>
+            <option value="high-contrast-gold">High Contrast Black &amp; Gold</option>
+            <option value="clean-light">Clean Light Mode</option>
+            <option value="colorblind-safe">Colorblind-Safe Circuit Palette</option>
+          </select>
+        </div>
+
+        <button id="a11y-reset-prefs" class="btn btn-secondary"
+          style="padding: 8px; font-size: 0.82rem; margin-top: 10px; width: 100%;">
+          🔄 Reset to Default Theme
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Shared JavaScript Engines -->
+  <script src="../shared/js/accessibility-engine.js"></script>
+  <script src="../shared/js/presentation-engine.js"></script>
+  <script src="../shared/js/self-check.js"></script>
+  <script src="../shared/js/timer.js"></script>
+
+  <!-- Week 6 Interactive DHT11 Simulator & Micro-Quiz Engine -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Interactive DHT11 Sensor & Serial Telemetry
+      // ==========================================
+      const tempSlider = document.getElementById('sim-temp-slider');
+      const humSlider = document.getElementById('sim-hum-slider');
+      const dispTempC = document.getElementById('disp-temp-c');
+      const dispHumVal = document.getElementById('disp-hum-val');
+      const calcSummary = document.getElementById('disp-calc-summary');
+      const serialTerminal = document.getElementById('dht-serial-terminal');
+      const btnToggleTelemetry = document.getElementById('btn-toggle-telemetry');
+      const simTimestamp = document.getElementById('sim-timestamp');
+
+      // Packet elements
+      const pktRhInt = document.getElementById('pkt-rh-int');
+      const pktRhIntHex = document.getElementById('pkt-rh-int-hex');
+      const pktRhDec = document.getElementById('pkt-rh-dec');
+      const pktRhDecHex = document.getElementById('pkt-rh-dec-hex');
+      const pktTInt = document.getElementById('pkt-t-int');
+      const pktTIntHex = document.getElementById('pkt-t-int-hex');
+      const pktTDec = document.getElementById('pkt-t-dec');
+      const pktTDecHex = document.getElementById('pkt-t-dec-hex');
+      const pktChk = document.getElementById('pkt-chk');
+      const pktChkHex = document.getElementById('pkt-chk-hex');
+
+      let currentTemp = 24.0;
+      let currentHum = 45.0;
+      let telemetryActive = true;
+      let telemetryTimer = null;
+      let sampleCounter = 0;
+
+      function toHexByte(val) {
+        return '0x' + (val & 0xFF).toString(16).toUpperCase().padStart(2, '0');
+      }
+
+      function computeHeatIndex(tC, rh) {
+        // Simple Heat Index formula approximation
+        const tF = (tC * 9 / 5) + 32;
+        let hiF = 0.5 * (tF + 61.0 + ((tF - 68.0) * 1.2) + (rh * 0.094));
+        if (hiF >= 80) {
+          hiF = -42.379 + 2.04901523 * tF + 10.14333127 * rh
+            - 0.22475541 * tF * rh - 0.00683783 * tF * tF
+            - 0.05481717 * rh * rh + 0.00122874 * tF * tF * rh
+            + 0.00085282 * tF * rh * rh - 0.00000199 * tF * tF * rh * rh;
+        }
+        const hiC = (hiF - 32) * 5 / 9;
+        return { c: hiC.toFixed(2), f: hiF.toFixed(2) };
+      }
+
+      function updateDhtState() {
+        if (tempSlider) currentTemp = parseFloat(tempSlider.value);
+        if (humSlider) currentHum = parseFloat(humSlider.value);
+
+        if (dispTempC) dispTempC.textContent = currentTemp.toFixed(1) + '°C';
+        if (dispHumVal) dispHumVal.textContent = currentHum.toFixed(1) + '%';
+
+        const tempF = ((currentTemp * 9 / 5) + 32).toFixed(1);
+        if (calcSummary) {
+          calcSummary.textContent = `T: ${currentTemp.toFixed(1)}°C (${tempF}°F) | RH: ${currentHum.toFixed(1)}%`;
+        }
+
+        // 40-Bit Frame calculation
+        const rhInt = Math.floor(currentHum);
+        const rhDec = Math.round((currentHum % 1) * 10);
+        const tInt = Math.floor(currentTemp);
+        const tDec = Math.round((currentTemp % 1) * 10);
+        const checksum = (rhInt + rhDec + tInt + tDec) & 0xFF;
+
+        if (pktRhInt) pktRhInt.textContent = rhInt;
+        if (pktRhIntHex) pktRhIntHex.textContent = toHexByte(rhInt);
+        if (pktRhDec) pktRhDec.textContent = rhDec;
+        if (pktRhDecHex) pktRhDecHex.textContent = toHexByte(rhDec);
+        if (pktTInt) pktTInt.textContent = tInt;
+        if (pktTIntHex) pktTIntHex.textContent = toHexByte(tInt);
+        if (pktTDec) pktTDec.textContent = tDec;
+        if (pktTDecHex) pktTDecHex.textContent = toHexByte(tDec);
+        if (pktChk) pktChk.textContent = checksum;
+        if (pktChkHex) pktChkHex.textContent = toHexByte(checksum) + ' ✓';
+      }
+
+      function emitSerialTelemetry() {
+        if (!telemetryActive || !serialTerminal) return;
+
+        sampleCounter++;
+        const tempF = ((currentTemp * 9 / 5) + 32).toFixed(2);
+        const hi = computeHeatIndex(currentTemp, currentHum);
+
+        const line = document.createElement('div');
+        line.className = 'serial-line';
+        line.textContent = `Humidity: ${currentHum.toFixed(2)} %  Temperature: ${currentTemp.toFixed(2)} *C ${tempF} *F  Heat index: ${hi.c} *C ${hi.f} *F`;
+
+        serialTerminal.appendChild(line);
+
+        while (serialTerminal.children.length > 25) {
+          serialTerminal.removeChild(serialTerminal.firstChild);
+        }
+
+        serialTerminal.scrollTop = serialTerminal.scrollHeight;
+
+        if (simTimestamp) {
+          const now = new Date();
+          simTimestamp.textContent = `Poll #${sampleCounter} • ${now.toTimeString().split(' ')[0]}`;
+        }
+      }
+
+      window.applyDhtPreset = function (t, rh) {
+        if (tempSlider) tempSlider.value = t;
+        if (humSlider) humSlider.value = rh;
+        updateDhtState();
+        emitSerialTelemetry();
+      };
+
+      window.clearDhtSerial = function () {
+        if (serialTerminal) {
+          serialTerminal.innerHTML = '<div class="serial-line sys">[TERMINAL CLEARED]</div>';
+        }
+      };
+
+      window.toggleDhtTelemetry = function () {
+        telemetryActive = !telemetryActive;
+        if (btnToggleTelemetry) {
+          btnToggleTelemetry.textContent = telemetryActive ? 'Pause Stream' : 'Resume Stream';
+          btnToggleTelemetry.classList.toggle('active', !telemetryActive);
+        }
+        if (simTimestamp) {
+          simTimestamp.textContent = telemetryActive ? 'Streaming' : 'Paused';
+        }
+      };
+
+      if (tempSlider) tempSlider.addEventListener('input', updateDhtState);
+      if (humSlider) humSlider.addEventListener('input', updateDhtState);
+
+      // Start periodic telemetry every 2000ms (matching DHT11 minimum refresh rate)
+      telemetryTimer = setInterval(emitSerialTelemetry, 2000);
+      updateDhtState();
+
+      // ==========================================
+      // 2. Formative Micro-Quiz Diagnostic
+      // ==========================================
+      const quizResults = { q1: null, q2: null, q3: null, q4: null, q5: null };
+
+      window.checkQuiz = function (btn, isCorrect, qId) {
+        const parent = btn.parentElement;
+        if (!parent) return;
+
+        parent.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+        if (isCorrect) {
+          btn.classList.add('correct');
+          quizResults[qId] = true;
+        } else {
+          btn.classList.add('wrong');
+          quizResults[qId] = false;
+        }
+
+        const answered = Object.values(quizResults).filter(v => v !== null).length;
+        const score = Object.values(quizResults).filter(v => v === true).length;
+        const banner = document.getElementById('quiz-score-banner');
+
+        if (banner) {
+          if (answered === 5) {
+            if (score === 5) {
+              banner.innerHTML = '<strong>🎉 Perfect 5/5! Outstanding Engineering Rigour!</strong> You have fully mastered datasheet analysis, digital single-bus protocols, and monitoring state machine architecture.';
+              banner.style.borderLeftColor = '#10b981';
+            } else {
+              banner.innerHTML = `<strong>🎯 Score: ${score}/5.</strong> Solid attempt! Review any questions marked in red to ensure complete mastery before your lab build.`;
+              banner.style.borderLeftColor = '#f59e0b';
+            }
+          } else {
+            banner.innerHTML = `<strong>Current Score: ${score}/${answered}</strong> (${5 - answered} questions remaining)`;
+          }
+        }
+      };
+
+    })();
+  </script>
+</body>
+
+</html>

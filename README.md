@@ -41,11 +41,14 @@ Designed for seamless deployment to **GitHub Pages** and direct embedding as a *
 │   ├── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
 │   ├── wokwi-diagram.json       # Complete Wokwi simulation circuit file
 │   └── Unit6_Week4_Student_Report_Template.docx # Pre-formatted student report template
-└── week5/                       # Week 5: B1 Analogue Inputs & ADC Telemetry
-    ├── index.html               # 16-Slide Interactive Slide Deck + Strobe & Serial Telemetry Simulator
-    ├── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
-    ├── wokwi-diagram.json       # Complete Wokwi potentiometer & strobe circuit file
-    └── Unit6_Week5_Student_Report_Template.docx # Pre-formatted student report template
+├── week5/                       # Week 5: B1 Analogue Inputs & ADC Telemetry
+│   ├── index.html               # 16-Slide Interactive Slide Deck + Strobe & Serial Telemetry Simulator
+│   ├── forms-guide.md           # Student Workbook & Evidence Portfolio Guide
+│   ├── wokwi-diagram.json       # Complete Wokwi potentiometer & strobe circuit file
+│   └── Unit6_Week5_Student_Report_Template.docx # Pre-formatted student report template
+└── week6/                       # Week 6: Mid-Unit Engineering System Prototype (DHT11 & Datasheets)
+    ├── index.html               # 18-Slide Interactive Slide Deck + DHT11 & Serial Telemetry Simulator
+    └── images/                  # Adafruit library installation & example sketch walkthrough screenshots
 ```
 
 ---
