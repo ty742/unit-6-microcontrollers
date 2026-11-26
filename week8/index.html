@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit 6: Microcontrollers — Week 8: Output Devices (7-Segment Displays)</title>
+  <link rel="stylesheet" href="../shared/css/presentation.css">
+  <link rel="stylesheet" href="../shared/css/form-drawer.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    .slide {
+      padding: 24px 50px 84px !important;
+    }
+
+    .slide-header {
+      margin-bottom: 14px;
+    }
+
+    .slide-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.3px;
+    }
+
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .slide-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 40%, #f87171);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: rgba(0, 151, 157, 0.2);
+      border: 1px solid var(--accent-arduino);
+      color: var(--accent-cyan);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+    }
+
+    .badge-pill.gold {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--color-warning);
+      color: #fbbf24;
+    }
+
+    .badge-pill.purple {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: #a855f7;
+      color: #c084fc;
+    }
+
+    .badge-pill.red {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #f87171;
+    }
+
+    .card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .friendly-note {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .exam-tip {
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .data-table th {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .data-table td {
+      color: var(--text-secondary);
+    }
+
+    .code-block {
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-kw { color: #c084fc; }
+    .code-fn { color: #38bdf8; }
+    .code-str { color: #34d399; }
+    .code-num { color: #fbbf24; }
+    .code-cmt { color: #64748b; font-style: italic; }
+
+    /* Interactive 7-Segment Simulator */
+    .seg-housing {
+      background: #0f172a;
+      border: 3px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .seg-piece {
+      fill: #1e293b;
+      cursor: pointer;
+      transition: fill 0.15s ease, filter 0.15s ease;
+    }
+
+    .seg-piece.on {
+      fill: #ef4444;
+      filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85));
+    }
+
+    .digit-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .digit-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #475569;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .digit-btn:hover,
+    .digit-btn.active {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 9px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+      margin-top: 6px;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.2) !important;
+      border-color: #10b981 !important;
+      color: #34d399 !important;
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #f87171 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="bg-grid"></div>
+
+  <div id="app-container">
+    <div id="deck-viewport">
+
+      <!-- Top Header -->
+      <header class="deck-header">
+        <div class="header-top-row">
+          <a href="../index.html" class="nav-hub-link" title="Return to Course Homepage Hub">
+            🏠 Course Hub
+          </a>
+          <div class="brand-badge">
+            <span class="pill">UNIT 6</span>
+            <span>Microcontrollers</span>
+            <span style="color: var(--text-muted);">|</span>
+            <span id="header-slide-topic" style="color: var(--accent-cyan); font-weight: 600;">
+              Week 8: Output Devices — 7-Segment Displays
+            </span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="timer-widget" data-duration="20"
+            style="display: inline-flex; align-items: center; gap: 6px; background: rgba(30, 41, 59, 0.8); border: 1px solid var(--border-subtle); padding: 4px 10px; border-radius: 8px;">
+            <span class="timer-display"
+              style="font-family: var(--font-mono); font-weight: 700; color: #fbbf24; font-size: 0.9rem;">20:00</span>
+            <button class="timer-toggle btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">Start</button>
+            <button class="timer-reset btn btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;">↺</button>
+          </div>
+
+          <button class="btn btn-secondary open-forms-trigger" id="open-forms-drawer" data-form-section="Week 8 7-Segment Submission" title="Open Microsoft Forms Submission Drawer">
+            📝 Submit Work
+          </button>
+          <button class="btn btn-secondary" id="open-a11y-drawer" title="Accessibility &amp; Neurodiversity (Key: A)">
+            ⚙️ Accessibility
+          </button>
+          <button class="btn btn-secondary" id="open-slide-matrix" title="View all slides overview (Key: M)">
+            🗺️ Slide Map
+          </button>
+        </div>
+      </header>
+
+      <!-- Slides Wrapper -->
+      <main id="slides-wrapper">
+
+        <!-- ==========================================
+             SLIDE 1: Welcome & Roadmap
+             ========================================== -->
+        <section class="slide active" id="slide-1">
+          <div class="slide-body" style="justify-content: center; align-items: flex-start;">
+            <div class="badge-bar">
+              <span class="badge-pill">Unit 6: Microcontrollers</span>
+              <span class="badge-pill gold">Week 8</span>
+              <span class="badge-pill red">7-Segment Displays</span>
+              <span class="badge-pill purple">5161AS → 5641AS</span>
+            </div>
+
+            <h1 class="hero-title">Output Devices: 7-Segment Displays</h1>
+            <h2 class="slide-subtitle" style="font-size: 1.25rem; color: #ffffff; margin-bottom: 14px;">
+              Big, Bright Numbers You Can Read From Across the Room — Single-Digit (5161AS) to 4-Digit (5641AS)
+            </h2>
+
+            <p style="font-size: 1.02rem; color: var(--text-secondary); max-width: 880px; line-height: 1.65; margin-bottom: 18px;">
+              Last week we used a 16×2 LCD for words and messages. Today, we look at another classic output device:
+              the <strong>7-segment display</strong>. We will start simple with a <strong>single-digit 5161AS</strong>,
+              then level up to a <strong>4-digit 5641AS</strong> — walking through the full Unit 6 exam process from
+              Client Brief to Video Demo.
+            </p>
+
+            <div class="grid-3col" style="width: 100%; max-width: 980px;">
+              <div class="card" style="padding: 16px; border-top: 3px solid #f87171;">
+                <div style="font-size: 1.35rem; margin-bottom: 6px;">💡</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">1. How 7-Segments Work</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                  7 LED bars (<code>a–g</code>) + a dot (<code>DP</code>), Common Cathode vs Common Anode, and why resistors matter.
+                </div>
+              </div>
+
+              <div class="card" style="padding: 16px; border-top: 3px solid #fbbf24;">
+                <div style="font-size: 1.35rem; margin-bottom: 6px;">1️⃣</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">2. Single Digit (5161AS)</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                  Worked example: Client brief, analysis, circuit, flowchart, build, and 0–9 counter code.
+                </div>
+              </div>
+
+              <div class="card" style="padding: 16px; border-top: 3px solid var(--accent-cyan);">
+                <div style="font-size: 1.35rem; margin-bottom: 6px;">🔢</div>
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem;">3. Four Digits (5641AS)</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45;">
+                  How 4 digits share just 12 pins using multiplexing, plus testing and your video submission.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 2: Characteristics & Applications
+             ========================================== -->
+        <section class="slide" id="slide-2">
+          <div class="slide-header">
+            <h2 class="slide-title">What Is a 7-Segment Display &amp; When Should You Pick It?</h2>
+            <p class="slide-subtitle">Comparing 7-segment displays with LCDs so you can justify your choice in the exam</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🔍 Key Characteristics</div>
+                <ul style="color: var(--text-secondary); line-height: 1.75; padding-left: 18px; font-size: 0.94rem;">
+                  <li><strong>Built From LEDs:</strong> Each "segment" is literally one bright LED shaped like a bar.</li>
+                  <li><strong>Super Bright &amp; High Contrast:</strong> Easy to read in the dark or from several metres away.</li>
+                  <li><strong>Fast Response:</strong> LEDs switch on/off in microseconds — no lag!</li>
+                  <li><strong>Best for Numbers:</strong> Great for <code>0–9</code> and a few simple letters (<code>A, b, C, d, E, F</code>), but bad for full sentences.</li>
+                  <li><strong>Needs Resistors:</strong> Just like any LED, each segment needs a current-limiting resistor (220Ω–330Ω).</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <div class="card-title">🌍 Real-World Applications</div>
+                <ul style="color: var(--text-secondary); line-height: 1.75; padding-left: 18px; font-size: 0.94rem;">
+                  <li><strong>Digital Clocks &amp; Timers:</strong> Microwave countdowns, oven timers, gym stopwatches.</li>
+                  <li><strong>Scoreboards &amp; Counters:</strong> Sports halls, factory batch counters, queue ticket numbers.</li>
+                  <li><strong>Test Equipment:</strong> Digital multimeters, bench power supply voltage/current readouts.</li>
+                  <li><strong>Fuel Pumps &amp; Elevators:</strong> Floor numbers and price/litre displays.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="exam-tip">
+              <strong>📝 Exam Tip (LCD vs 7-Segment):</strong> If the client needs <em>full words/messages</em>, pick an <strong>LCD</strong>. If the client needs <em>big, bright numbers readable from a distance</em>, pick a <strong>7-Segment Display</strong>!
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 3: How It Works (Segments & Common Cathode)
+             ========================================== -->
+        <section class="slide" id="slide-3">
+          <div class="slide-header">
+            <h2 class="slide-title">How a 7-Segment Display Works</h2>
+            <p class="slide-subtitle">Seven LED bars labelled a–g, plus one Decimal Point (DP)</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🅰️ The Universal Segment Map (a to g)</div>
+                <p style="color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6; margin-bottom: 10px;">
+                  Every 7-segment display in the world uses the exact same letter names starting at the top and going clockwise:
+                </p>
+                <ul style="color: var(--text-secondary); line-height: 1.65; padding-left: 18px; font-size: 0.92rem;">
+                  <li><strong>a</strong> = top bar &nbsp;|&nbsp; <strong>b</strong> = top-right &nbsp;|&nbsp; <strong>c</strong> = bottom-right</li>
+                  <li><strong>d</strong> = bottom &nbsp;|&nbsp; <strong>e</strong> = bottom-left &nbsp;|&nbsp; <strong>f</strong> = top-left</li>
+                  <li><strong>g</strong> = middle bar &nbsp;|&nbsp; <strong>DP</strong> = decimal point (bottom-right dot)</li>
+                </ul>
+                <div class="friendly-note" style="margin-top: 10px;">
+                  To show the number <strong>1</strong>, you only turn on segments <strong>b</strong> and <strong>c</strong>. To show <strong>8</strong>, you turn on all 7 (<strong>a–g</strong>)!
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">⚡ Common Cathode (5161AS &amp; 5641AS) vs Common Anode</div>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
+                  <div style="background: rgba(16,185,129,0.1); border-left: 4px solid #34d399; padding: 10px 14px; border-radius: 6px;">
+                    <strong style="color: #34d399;">Common Cathode (CC) — What We Use Today!</strong>
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 4px 0 0;">
+                      All LED negative (−) legs are joined together and connected to <strong>GND</strong>. Send <strong>HIGH (+5V)</strong> to a segment pin to light it up!
+                    </p>
+                  </div>
+                  <div style="background: rgba(245,158,11,0.08); border-left: 4px solid #fbbf24; padding: 10px 14px; border-radius: 6px;">
+                    <strong style="color: #fbbf24;">Common Anode (CA) — The Opposite</strong>
+                    <p style="color: var(--text-secondary); font-size: 0.88rem; margin: 4px 0 0;">
+                      All LED positive (+) legs are joined to <strong>+5V</strong>. You send <strong>LOW (0V)</strong> to light a segment.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 4: Interactive 7-Segment Simulator
+             ========================================== -->
+        <section class="slide" id="slide-4">
+          <div class="slide-header">
+            <h2 class="slide-title">Try It Live: Interactive 7-Segment Explorer</h2>
+            <p class="slide-subtitle">Click a digit (0–9) or click individual segments to see how the Arduino pattern works</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="seg-housing">
+                  <svg viewBox="0 0 180 240" style="width: 150px; height: auto;">
+                    <!-- a -->
+                    <polygon id="seg-a" class="seg-piece on" points="42,18 128,18 118,32 52,32" onclick="toggleSeg('a')"/>
+                    <!-- b -->
+                    <polygon id="seg-b" class="seg-piece on" points="134,24 134,110 120,100 120,36" onclick="toggleSeg('b')"/>
+                    <!-- c -->
+                    <polygon id="seg-c" class="seg-piece on" points="134,122 134,208 120,196 120,132" onclick="toggleSeg('c')"/>
+                    <!-- d -->
+                    <polygon id="seg-d" class="seg-piece on" points="42,214 128,214 118,200 52,200" onclick="toggleSeg('d')"/>
+                    <!-- e -->
+                    <polygon id="seg-e" class="seg-piece on" points="36,122 36,208 50,196 50,132" onclick="toggleSeg('e')"/>
+                    <!-- f -->
+                    <polygon id="seg-f" class="seg-piece on" points="36,24 36,110 50,100 50,36" onclick="toggleSeg('f')"/>
+                    <!-- g -->
+                    <polygon id="seg-g" class="seg-piece" points="44,116 54,108 116,108 126,116 116,124 54,124" onclick="toggleSeg('g')"/>
+                    <!-- dp -->
+                    <circle id="seg-dp" class="seg-piece" cx="152" cy="206" r="9" onclick="toggleSeg('dp')"/>
+                  </svg>
+                </div>
+
+                <div class="digit-btn-grid" id="digit-btn-grid">
+                  <button class="digit-btn active" onclick="showDigit(0, this)">0</button>
+                  <button class="digit-btn" onclick="showDigit(1, this)">1</button>
+                  <button class="digit-btn" onclick="showDigit(2, this)">2</button>
+                  <button class="digit-btn" onclick="showDigit(3, this)">3</button>
+                  <button class="digit-btn" onclick="showDigit(4, this)">4</button>
+                  <button class="digit-btn" onclick="showDigit(5, this)">5</button>
+                  <button class="digit-btn" onclick="showDigit(6, this)">6</button>
+                  <button class="digit-btn" onclick="showDigit(7, this)">7</button>
+                  <button class="digit-btn" onclick="showDigit(8, this)">8</button>
+                  <button class="digit-btn" onclick="showDigit(9, this)">9</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">💻 Segment Array Pattern (Common Cathode: 1 = ON, 0 = OFF)</div>
+                <table class="data-table" style="margin-bottom: 12px;">
+                  <thead>
+                    <tr><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th><th>g</th><th>DP</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr id="seg-state-row" style="font-family: var(--font-mono); font-weight: 700; color: #34d399;">
+                      <td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="code-block" id="seg-code-preview"><span class="code-cmt">// Pattern for digit 0: {a, b, c, d, e, f, g}</span>
+<span class="code-kw">byte</span> pattern[<span class="code-num">7</span>] = {<span class="code-num">1</span>, <span class="code-num">1</span>, <span class="code-num">1</span>, <span class="code-num">1</span>, <span class="code-num">1</span>, <span class="code-num">1</span>, <span class="code-num">0</span>};</div>
+                <div class="friendly-note" style="margin-top: 12px;">
+                  <strong>Try clicking segment <code>g</code></strong> in the middle of the SVG — see how turning <code>g</code> ON turns a <code>0</code> into an <code>8</code>!
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 5: Part 1 — Single-Digit 5161AS Pinout
+             ========================================== -->
+        <section class="slide" id="slide-5">
+          <div class="slide-header">
+            <h2 class="slide-title">Part 1: Single-Digit 5161AS — Datasheet &amp; Pinout</h2>
+            <p class="slide-subtitle">
+              Reference: <a href="https://www.xlitx.com/datasheet/5161AS.pdf" target="_blank" style="color: var(--accent-cyan);">5161AS Datasheet (xlitx.com)</a> — 10 pins, Common Cathode
+            </p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">📌 5161AS Pin Layout (Looking at the Front)</div>
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Top Row (10 → 6)</th><th>Bottom Row (1 → 5)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Pin 10: <strong>g</strong> (middle)</td><td>Pin 1: <strong>e</strong> (bottom-left)</td></tr>
+                    <tr><td>Pin 9: <strong>f</strong> (top-left)</td><td>Pin 2: <strong>d</strong> (bottom)</td></tr>
+                    <tr><td>Pin 8: <strong>COM (GND)</strong></td><td>Pin 3: <strong>COM (GND)</strong></td></tr>
+                    <tr><td>Pin 7: <strong>a</strong> (top)</td><td>Pin 4: <strong>c</strong> (bottom-right)</td></tr>
+                    <tr><td>Pin 6: <strong>b</strong> (top-right)</td><td>Pin 5: <strong>DP</strong> (dot)</td></tr>
+                  </tbody>
+                </table>
+                <div class="friendly-note" style="margin-top: 10px; font-size: 0.86rem;">
+                  Notice that the <strong>middle pins (3 &amp; 8)</strong> are both <strong>COM (GND)</strong>! You only need to wire one of them (or both) through a 220Ω resistor or put 220Ω resistors on each segment pin.
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">🛡️ Important Resistor Rule</div>
+                <p style="color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6;">
+                  Put a <strong>220Ω (or 330Ω) resistor on each segment pin</strong> (<code>a–g</code>), rather than one
+                  shared resistor on the COM pin.
+                </p>
+                <p style="color: var(--text-secondary); font-size: 0.93rem; line-height: 1.6; margin-top: 8px;">
+                  <strong>Why?</strong> If you share one resistor on COM, the number <code>1</code> (2 LEDs) will look
+                  super bright while the number <code>8</code> (7 LEDs) will look dim because all 7 LEDs are fighting
+                  for current through one resistor!
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 6: Worked Example (5161AS) — Client Brief & Analysis
+             ========================================== -->
+        <section class="slide" id="slide-6">
+          <div class="slide-header">
+            <h2 class="slide-title">Worked Example (5161AS) — Client Brief &amp; Analysis</h2>
+            <p class="slide-subtitle">Unit 6 Exam Stages 1 &amp; 2: Understanding the task before wiring</p>
+          </div>
+          <div class="slide-body">
+            <div class="card" style="border: 1px solid #f87171; background: rgba(239, 68, 68, 0.08);">
+              <div class="card-title" style="color: #fca5a5;">📋 Client Brief: Workshop Bay Queue / Press Counter</div>
+              <p style="color: #ffffff; font-size: 1rem; line-height: 1.6;">
+                "A small assembly station needs a bright single-digit counter that shows how many parts have been
+                checked (0 to 9). Each time the operator presses a push button, the number goes up by 1. After 9, the
+                next press resets it back to 0."
+              </p>
+            </div>
+
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">📥 Inputs &amp; 📤 Outputs</div>
+                <ul style="color: var(--text-secondary); line-height: 1.75; padding-left: 18px; font-size: 0.93rem;">
+                  <li><strong>Input:</strong> 1× Push Button on Pin <code>D10</code> (using <code>INPUT_PULLUP</code> so we don't need an external pull-up resistor).</li>
+                  <li><strong>Output:</strong> 1× <strong>5161AS</strong> 7-segment display wired to Pins <code>D2–D8</code> (for segments <code>a–g</code>) via 220Ω resistors.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <div class="card-title">⚖️ Key Engineering Check</div>
+                <ul style="color: var(--text-secondary); line-height: 1.75; padding-left: 18px; font-size: 0.93rem;">
+                  <li><strong>Button Bounce / Hold:</strong> If the user holds the button down for half a second, we only want it to count <strong>once</strong>, not jump from 1 to 9!</li>
+                  <li><strong>Fix:</strong> Wait for button release (or add a small 250ms debounce delay).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 7: Worked Example (5161AS) — Circuit & Flowchart
+             ========================================== -->
+        <section class="slide" id="slide-7">
+          <div class="slide-header">
+            <h2 class="slide-title">Worked Example (5161AS) — Circuit &amp; Flowchart</h2>
+            <p class="slide-subtitle">Unit 6 Exam Stage 3: Pinout plan and program logic</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🔌 Arduino Uno → 5161AS Wiring</div>
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Arduino Pin</th><th>220Ω Resistor → 5161AS Pin</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>D2 → Segment <strong>a</strong></td><td>Pin 7 (top-right-ish)</td></tr>
+                    <tr><td>D3 → Segment <strong>b</strong></td><td>Pin 6</td></tr>
+                    <tr><td>D4 → Segment <strong>c</strong></td><td>Pin 4</td></tr>
+                    <tr><td>D5 → Segment <strong>d</strong></td><td>Pin 2</td></tr>
+                    <tr><td>D6 → Segment <strong>e</strong></td><td>Pin 1</td></tr>
+                    <tr><td>D7 → Segment <strong>f</strong></td><td>Pin 9</td></tr>
+                    <tr><td>D8 → Segment <strong>g</strong></td><td>Pin 10</td></tr>
+                    <tr><td><strong>NPN Transistor (2N2222)</strong></td><td><strong>C → COM (Pin 3/8)</strong>, <strong>E → GND</strong>, <strong>B → 1kΩ → D9</strong></td></tr>
+                    <tr><td>D10 (Button)</td><td>Button → GND (<code>INPUT_PULLUP</code>)</td></tr>
+                  </tbody>
+                </table>
+                <div class="friendly-note" style="margin-top: 8px; font-size: 0.84rem;">
+                  <strong>Why an NPN transistor?</strong> All 7 LEDs together can pull ~100mA. The transistor acts as a safe electronic switch to <code>GND</code> so the Arduino pin doesn't overload!
+                </div>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                <div class="card-title" style="align-self: flex-start;">📐 System Flowchart</div>
+                <svg viewBox="0 0 360 270" style="width: 100%; max-width: 360px; height: auto;">
+                  <rect x="115" y="6" width="130" height="30" rx="15" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+                  <text x="180" y="25" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">START (count = 0)</text>
+                  <line x1="180" y1="36" x2="180" y2="52" stroke="#94a3b8" stroke-width="2"/>
+
+                  <rect x="75" y="52" width="210" height="34" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                  <text x="180" y="73" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Show 'count' on 5161AS</text>
+                  <line x1="180" y1="86" x2="180" y2="104" stroke="#94a3b8" stroke-width="2"/>
+
+                  <polygon points="180,104 265,136 180,168 95,136" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                  <text x="180" y="140" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">Button Pressed?</text>
+
+                  <line x1="265" y1="136" x2="310" y2="136" stroke="#94a3b8" stroke-width="2"/>
+                  <line x1="310" y1="136" x2="310" y2="69" stroke="#94a3b8" stroke-width="2"/>
+                  <line x1="310" y1="69" x2="285" y2="69" stroke="#94a3b8" stroke-width="2"/>
+                  <text x="285" y="128" fill="#94a3b8" font-size="10">NO</text>
+
+                  <line x1="180" y1="168" x2="180" y2="190" stroke="#34d399" stroke-width="2"/>
+                  <text x="195" y="183" fill="#34d399" font-size="10" font-weight="bold">YES</text>
+
+                  <rect x="75" y="190" width="210" height="34" rx="6" fill="rgba(16,185,129,0.15)" stroke="#34d399" stroke-width="2"/>
+                  <text x="180" y="211" fill="#fff" font-size="10.5" font-weight="bold" text-anchor="middle">count = (count + 1) % 10</text>
+                  <line x1="180" y1="224" x2="180" y2="240" stroke="#94a3b8" stroke-width="2"/>
+
+                  <rect x="75" y="240" width="210" height="26" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+                  <text x="180" y="257" fill="#cbd5e1" font-size="10" text-anchor="middle">Debounce 250ms &amp; Repeat</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 8: Coding Basics — Arrays & Loops
+             ========================================== -->
+        <section class="slide" id="slide-8">
+          <div class="slide-header">
+            <h2 class="slide-title">Before the Code: How &amp; Why We Use Arrays, Loops &amp; Functions</h2>
+            <p class="slide-subtitle">Understand why engineers use these four tools — not just how to type them</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col" style="gap: 14px;">
+              <div class="card" style="border-top: 3px solid var(--accent-cyan); padding: 13px 16px;">
+                <div class="card-title">📦 1. Arrays — Grouping Related Pins</div>
+                <p style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.48;">
+                  <strong>Why:</strong> If you used 7 separate variables (<code>pinA, pinB...</code>), you couldn't step through them automatically. An array puts them in one numbered row so the code can visit each pin by index.
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-top: 4px;">
+                  <strong>How:</strong> Counting starts at <code>0</code> — <code>segPins[0]</code> is <code>2</code> (a), <code>segPins[6]</code> is <code>8</code> (g).
+                </p>
+                <div class="code-block" style="font-size: 0.74rem; margin-top: 6px; padding: 7px 10px;"><span class="code-kw">int</span> segPins[<span class="code-num">7</span>] = {<span class="code-num">2</span>, <span class="code-num">3</span>, <span class="code-num">4</span>, <span class="code-num">5</span>, <span class="code-num">6</span>, <span class="code-num">7</span>, <span class="code-num">8</span>};</div>
+              </div>
+
+              <div class="card" style="border-top: 3px solid #fbbf24; padding: 13px 16px;">
+                <div class="card-title">📊 2. 2D Arrays — A Pattern Lookup Table</div>
+                <p style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.48;">
+                  <strong>Why:</strong> Without a table, showing <code>0–9</code> would need 10 huge <code>if/else</code> blocks (70+ lines!). A 2D array stores every digit's pattern in one clean grid.
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-top: 4px;">
+                  <strong>How:</strong> <code>digits[row][col]</code> picks the number (<code>0–9</code>) and the segment (<code>0–6</code>), returning <code>1</code> (ON) or <code>0</code> (OFF).
+                </p>
+                <div class="code-block" style="font-size: 0.74rem; margin-top: 6px; padding: 7px 10px;"><span class="code-fn">digitalWrite</span>(segPins[i], digits[count][i]);</div>
+              </div>
+
+              <div class="card" style="border-top: 3px solid #34d399; padding: 13px 16px;">
+                <div class="card-title">🔁 3. <code>for</code> Loops — Stop Copy-Pasting</div>
+                <p style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.48;">
+                  <strong>Why:</strong> Writing <code>pinMode()</code> 7 times is slow and error-prone (miss one pin and a segment stays dark!). A loop does the counting for you.
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-top: 4px;">
+                  <strong>How:</strong> <code>i = 0</code> starts at 0; <code>i &lt; 7</code> keeps going for <code>0..6</code>; <code>i++</code> adds 1 each step.
+                </p>
+                <div class="code-block" style="font-size: 0.74rem; margin-top: 6px; padding: 7px 10px;"><span class="code-kw">for</span> (<span class="code-kw">int</span> i = <span class="code-num">0</span>; i &lt; <span class="code-num">7</span>; i++) { <span class="code-fn">pinMode</span>(segPins[i], OUTPUT); }</div>
+              </div>
+
+              <div class="card" style="border-top: 3px solid #c084fc; padding: 13px 16px;">
+                <div class="card-title">🧩 4. Functions — Reusable Mini-Programs</div>
+                <p style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.48;">
+                  <strong>Why:</strong> On a 4-digit display, you light 4 slots the exact same way. Write the steps <strong>once</strong> in a function, then call it for each digit!
+                </p>
+                <p style="color: var(--text-muted); font-size: 0.83rem; line-height: 1.45; margin-top: 4px;">
+                  <strong>How:</strong> <code>void</code> means it just does a job; <code>(pos, num)</code> are the slot (0–3) and digit (0–9) you pass in.
+                </p>
+                <div class="code-block" style="font-size: 0.74rem; margin-top: 6px; padding: 7px 10px;"><span class="code-fn">showOneDigit</span>(<span class="code-num">0</span>, <span class="code-num">5</span>); <span class="code-cmt">// Runs the recipe for slot 0, digit 5</span></div>
+              </div>
+            </div>
+
+            <div class="friendly-note" style="padding: 10px 14px; font-size: 0.9rem;">
+              <strong>💡 The Big Picture:</strong> Arrays hold the data, loops walk through it, and functions package the job — together they turn 100+ lines of messy code into ~20 lines you can actually read and debug!
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 9: Worked Example (5161AS) — Code
+             ========================================== -->
+        <section class="slide" id="slide-9">
+          <div class="slide-header">
+            <h2 class="slide-title">Worked Example (5161AS) — Arduino Implementation</h2>
+            <p class="slide-subtitle">Unit 6 Exam Stage 4: Clean lookup-table code (no messy 100-line if/else blocks!)</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="code-block" style="font-size: 0.76rem;"><span class="code-kw">const int</span> segPins[<span class="code-num">7</span>] = {<span class="code-num">2</span>, <span class="code-num">3</span>, <span class="code-num">4</span>, <span class="code-num">5</span>, <span class="code-num">6</span>, <span class="code-num">7</span>, <span class="code-num">8</span>}; <span class="code-cmt">// a..g</span>
+<span class="code-kw">const int</span> npnPin = <span class="code-num">9</span>;  <span class="code-cmt">// NPN Base via 1kΩ resistor</span>
+<span class="code-kw">const int</span> btnPin = <span class="code-num">10</span>;
+
+<span class="code-kw">const byte</span> digits[<span class="code-num">10</span>][<span class="code-num">7</span>] = {
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>}, <span class="code-cmt">// 0</span>
+  {<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">0</span>}, <span class="code-cmt">// 1</span>
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 2</span>
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 3</span>
+  {<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 4</span>
+  {<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 5</span>
+  {<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 6</span>
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">0</span>,<span class="code-num">0</span>}, <span class="code-cmt">// 7</span>
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>}, <span class="code-cmt">// 8</span>
+  {<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">1</span>,<span class="code-num">0</span>,<span class="code-num">1</span>,<span class="code-num">1</span>}  <span class="code-cmt">// 9</span>
+};
+
+<span class="code-kw">int</span> count = <span class="code-num">0</span>;
+
+<span class="code-kw">void</span> <span class="code-fn">setup</span>() {
+  <span class="code-kw">for</span> (<span class="code-kw">int</span> i = <span class="code-num">0</span>; i &lt; <span class="code-num">7</span>; i++) <span class="code-fn">pinMode</span>(segPins[i], OUTPUT);
+  <span class="code-fn">pinMode</span>(npnPin, OUTPUT);
+  <span class="code-fn">digitalWrite</span>(npnPin, HIGH); <span class="code-cmt">// Switch NPN ON (COM -> GND)</span>
+  <span class="code-fn">pinMode</span>(btnPin, INPUT_PULLUP);
+}
+
+<span class="code-kw">void</span> <span class="code-fn">loop</span>() {
+  <span class="code-kw">for</span> (<span class="code-kw">int</span> i = <span class="code-num">0</span>; i &lt; <span class="code-num">7</span>; i++) {
+    <span class="code-fn">digitalWrite</span>(segPins[i], digits[count][i]);
+  }
+  <span class="code-kw">if</span> (<span class="code-fn">digitalRead</span>(btnPin) == LOW) {
+    count = (count + <span class="code-num">1</span>) % <span class="code-num">10</span>;
+    <span class="code-fn">delay</span>(<span class="code-num">250</span>);
+  }
+}</div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="card">
+                  <div class="card-title">🗣️ Why This Code Is So Neat</div>
+                  <ul style="color: var(--text-secondary); line-height: 1.7; padding-left: 18px; font-size: 0.92rem;">
+                    <li><code>digits[10][7]</code> is a simple <strong>table</strong>: 10 rows (for 0–9), 7 columns (for segments a–g).</li>
+                    <li>The <code>for</code> loop turns each segment <code>HIGH</code> (1) or <code>LOW</code> (0) automatically!</li>
+                    <li><code>count = (count + 1) % 10;</code> adds 1, and wraps <code>10</code> neatly back to <code>0</code>.</li>
+                  </ul>
+                </div>
+
+                <div class="friendly-note">
+                  <strong>💡 Try it first!</strong> Build this 1-digit counter on your breadboard or Wokwi before moving on to the 4-digit 5641AS.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 9: Part 2 — Scaling Up to 4-Digit 5641AS
+             ========================================== -->
+        <section class="slide" id="slide-10">
+          <div class="slide-header">
+            <h2 class="slide-title">Part 2: Scaling Up to the 4-Digit 5641AS</h2>
+            <p class="slide-subtitle">
+              Reference: <a href="https://www.xlitx.com/datasheet/5641AS.pdf" target="_blank" style="color: var(--accent-cyan);">5641AS Datasheet (xlitx.com)</a> — 12 pins, Common Cathode, Multiplexed
+            </p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🤯 Wait — 4 Digits = 32 LEDs, Why Only 12 Pins?!</div>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; line-height: 1.65;">
+                  If each digit had its own wires, 4 digits would need <strong>32+ pins</strong> (way too many for an Arduino Uno!).
+                </p>
+                <p style="color: var(--text-secondary); font-size: 0.94rem; line-height: 1.65; margin-top: 8px;">
+                  Instead, the 5641AS uses a clever trick called <strong>multiplexing</strong>: all 4 digits share the
+                  <strong>same 8 segment wires</strong> (<code>a–g, DP</code>), and there are <strong>4 "digit select" pins</strong>
+                  (<code>D1, D2, D3, D4</code>) to choose which digit is switched on!
+                </p>
+                <div class="friendly-note" style="margin-top: 10px;">
+                  <strong>How our eyes see it:</strong> The Arduino flashes Digit 1, then Digit 2, then Digit 3, then
+                  Digit 4 — hundreds of times per second. Your brain blends them together so all 4 digits look solid!
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">📌 5641AS Pinout (12 Pins Total)</div>
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Top Row (12 → 7)</th><th>Bottom Row (1 → 6)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Pin 12: <strong>D1</strong> (Digit 1 −)</td><td>Pin 1: <strong>e</strong></td></tr>
+                    <tr><td>Pin 11: <strong>a</strong></td><td>Pin 2: <strong>d</strong></td></tr>
+                    <tr><td>Pin 10: <strong>f</strong></td><td>Pin 3: <strong>DP</strong></td></tr>
+                    <tr><td>Pin 9: <strong>D2</strong> (Digit 2 −)</td><td>Pin 4: <strong>c</strong></td></tr>
+                    <tr><td>Pin 8: <strong>D3</strong> (Digit 3 −)</td><td>Pin 5: <strong>g</strong></td></tr>
+                    <tr><td>Pin 7: <strong>b</strong></td><td>Pin 6: <strong>D4</strong> (Digit 4 −)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 10: Worked Example (5641AS) — Circuit & Logic
+             ========================================== -->
+        <section class="slide" id="slide-11">
+          <div class="slide-header">
+            <h2 class="slide-title">Worked Example (5641AS) — 4-Digit Counter Circuit</h2>
+            <p class="slide-subtitle">Upgrade the Client Brief: Count from 0000 to 9999 (e.g., Sports Hall Timer / Batch Counter)</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🔌 Arduino Uno → 4× NPN Transistors → 5641AS</div>
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Signal</th><th>Arduino Pin</th><th>NPN Switch (2N2222) → 5641AS</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Segments <strong>a–g</strong></td><td><strong>D2 – D8</strong></td><td>Each via a <strong>220Ω resistor</strong></td></tr>
+                    <tr><td>Digit 1 (<strong>D1</strong>, Pin 12)</td><td><strong>D9</strong></td><td><strong>D9 → 1kΩ → Base</strong> (C → D1, E → GND)</td></tr>
+                    <tr><td>Digit 2 (<strong>D2</strong>, Pin 9)</td><td><strong>D10</strong></td><td><strong>D10 → 1kΩ → Base</strong> (C → D2, E → GND)</td></tr>
+                    <tr><td>Digit 3 (<strong>D3</strong>, Pin 8)</td><td><strong>D11</strong></td><td><strong>D11 → 1kΩ → Base</strong> (C → D3, E → GND)</td></tr>
+                    <tr><td>Digit 4 (<strong>D4</strong>, Pin 6)</td><td><strong>D12</strong></td><td><strong>D12 → 1kΩ → Base</strong> (C → D4, E → GND)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card">
+                <div class="card-title">⚡ Why Use NPN Transistors &amp; Why <code>HIGH</code> = ON?</div>
+                <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+                  Each digit's Common Cathode carries the current of up to 7 LEDs at once! An <strong>NPN transistor</strong>
+                  handles that current safely to <code>GND</code> while the Arduino pin only sends a tiny signal to the Base.
+                </p>
+                <ul style="color: var(--text-secondary); line-height: 1.65; padding-left: 18px; font-size: 0.9rem; margin-top: 8px;">
+                  <li>Send <strong>HIGH (+5V)</strong> to a transistor's Base → switch closes to <code>GND</code> → <strong>Digit ON</strong>!</li>
+                  <li>Send <strong>LOW (0V)</strong> to the Base → switch opens → <strong>Digit OFF</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 11: Worked Example (5641AS) — Code
+             ========================================== -->
+        <section class="slide" id="slide-12">
+          <div class="slide-header">
+            <h2 class="slide-title">Worked Example (5641AS) — 4-Digit Multiplexing Code</h2>
+            <p class="slide-subtitle">Flash one digit at a time for 3ms — fast enough that all 4 look solid!</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="code-block" style="font-size: 0.75rem;"><span class="code-kw">const int</span> segPins[<span class="code-num">7</span>] = {<span class="code-num">2</span>, <span class="code-num">3</span>, <span class="code-num">4</span>, <span class="code-num">5</span>, <span class="code-num">6</span>, <span class="code-num">7</span>, <span class="code-num">8</span>};
+<span class="code-kw">const int</span> digPins[<span class="code-num">4</span>] = {<span class="code-num">9</span>, <span class="code-num">10</span>, <span class="code-num">11</span>, <span class="code-num">12</span>}; <span class="code-cmt">// D1..D4</span>
+
+<span class="code-kw">void</span> <span class="code-fn">showOneDigit</span>(<span class="code-kw">int</span> pos, <span class="code-kw">int</span> num) {
+  <span class="code-cmt">// 1. Turn ALL 4 NPN transistors OFF first (LOW)</span>
+  <span class="code-kw">for</span> (<span class="code-kw">int</span> d = <span class="code-num">0</span>; d &lt; <span class="code-num">4</span>; d++) <span class="code-fn">digitalWrite</span>(digPins[d], LOW);
+
+  <span class="code-cmt">// 2. Set segments a..g for 'num'</span>
+  <span class="code-kw">for</span> (<span class="code-kw">int</span> s = <span class="code-num">0</span>; s &lt; <span class="code-num">7</span>; s++) <span class="code-fn">digitalWrite</span>(segPins[s], digits[num][s]);
+
+  <span class="code-cmt">// 3. Turn ON only the chosen digit's NPN (HIGH)</span>
+  <span class="code-fn">digitalWrite</span>(digPins[pos], HIGH);
+  <span class="code-fn">delay</span>(<span class="code-num">3</span>); <span class="code-cmt">// Hold briefly for our eyes</span>
+}
+
+<span class="code-kw">void</span> <span class="code-fn">showNumber</span>(<span class="code-kw">int</span> value) {
+  <span class="code-fn">showOneDigit</span>(<span class="code-num">0</span>, (value / <span class="code-num">1000</span>) % <span class="code-num">10</span>); <span class="code-cmt">// Thousands</span>
+  <span class="code-fn">showOneDigit</span>(<span class="code-num">1</span>, (value / <span class="code-num">100</span>)  % <span class="code-num">10</span>); <span class="code-cmt">// Hundreds</span>
+  <span class="code-fn">showOneDigit</span>(<span class="code-num">2</span>, (value / <span class="code-num">10</span>)   % <span class="code-num">10</span>); <span class="code-cmt">// Tens</span>
+  <span class="code-fn">showOneDigit</span>(<span class="code-num">3</span>,  value         % <span class="code-num">10</span>); <span class="code-cmt">// Ones</span>
+}</div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="card">
+                  <div class="card-title">🧠 Avoiding "Ghosting" Between Digits</div>
+                  <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6;">
+                    Notice Step 1 inside <code>showOneDigit()</code>: we turn <strong>all 4 digits OFF</strong>
+                    <em>before</em> changing the segments! If you change the segments while a digit is still on, you'll
+                    see faint "ghost" shadows of the next number.
+                  </p>
+                </div>
+
+                <div class="exam-tip">
+                  <strong>📝 Exam Tip:</strong> Never put <code>delay(1000)</code> inside <code>loop()</code> when multiplexing! Use <code>millis()</code> to count up every second while <code>showNumber()</code> keeps refreshing smoothly.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 12: Testing & Fault-Finding
+             ========================================== -->
+        <section class="slide" id="slide-13">
+          <div class="slide-header">
+            <h2 class="slide-title">Stage 5: Systematic Testing &amp; Fault-Finding</h2>
+            <p class="slide-subtitle">Check both the 5161AS and 5641AS builds with a clear Unit 6 test table</p>
+          </div>
+          <div class="slide-body">
+            <div class="card">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Test</th><th>Check</th><th>Expected Result</th><th>Pass/Fail</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>T1</strong></td><td>5161AS: Power on</td><td>Display shows <code>0</code> cleanly with even brightness.</td><td>✅ Pass</td></tr>
+                  <tr><td><strong>T2</strong></td><td>5161AS: Press button 10×</td><td>Counts 1, 2, 3 … 9, then wraps cleanly back to <code>0</code>.</td><td>✅ Pass</td></tr>
+                  <tr><td><strong>T3</strong></td><td>5641AS: Display <code>1234</code></td><td>All 4 digits visible simultaneously with no flicker or ghosting.</td><td>✅ Pass</td></tr>
+                  <tr><td><strong>T4</strong></td><td>5641AS: Count <code>0009 → 0010</code></td><td>Tens digit updates cleanly without leftover segments.</td><td>✅ Pass</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid-3col">
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 700; color: #fbbf24; margin-bottom: 4px;">Wrong Shape / Missing Bar?</div>
+                <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">Check which wire goes to that segment pin (<code>a–g</code>) against the datasheet diagram.</p>
+              </div>
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 700; color: #fbbf24; margin-bottom: 4px;">1 Bright, 8 Dim?</div>
+                <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">You put one resistor on COM instead of 7 separate 220Ω resistors on <code>a–g</code>.</p>
+              </div>
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 700; color: #fbbf24; margin-bottom: 4px;">5641AS Flickering?</div>
+                <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">Your delay between digits is too long (keep it 2–5ms) or you used <code>delay(1000)</code> in <code>loop()</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 13: Stage 6 — Video Demo & Submission
+             ========================================== -->
+        <section class="slide" id="slide-14">
+          <div class="slide-header">
+            <h2 class="slide-title">Stage 6: Video Demonstration &amp; Forms Submission</h2>
+            <p class="slide-subtitle">Record your working 5161AS and 5641AS builds and submit on the Forms link</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card">
+                <div class="card-title">🎥 What to Include in Your Recording</div>
+                <ul style="color: var(--text-secondary); line-height: 1.75; padding-left: 18px; font-size: 0.94rem;">
+                  <li><strong>1. Show the Wiring:</strong> Briefly pan over the Arduino, 220Ω resistors, and display pins.</li>
+                  <li><strong>2. 5161AS Demo:</strong> Press the button several times so we see the count step up from <code>0</code> through <code>9</code> and wrap back to <code>0</code>.</li>
+                  <li><strong>3. 5641AS Demo:</strong> Show all 4 digits lit cleanly (e.g., counting up or showing a 4-digit number) without flicker.</li>
+                  <li><strong>4. Simple Narration:</strong> Explain in your own words how Common Cathode and multiplexing work.</li>
+                </ul>
+              </div>
+
+              <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="friendly-note">
+                  <strong>💡 Exam Mindset:</strong> You don't need studio lighting — just make sure the numbers on the
+                  display are in focus and your voice is clear when explaining what each test shows.
+                </div>
+
+                <button class="btn btn-primary open-forms-trigger" data-form-section="Week 8 7-Segment Submission" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 16px;">
+                  📝 Open Forms Submission Drawer →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================
+             SLIDE 14: Quick Check Quiz
+             ========================================== -->
+        <section class="slide" id="slide-15">
+          <div class="slide-header">
+            <h2 class="slide-title">Quick Check: 7-Segment Mastery</h2>
+            <p class="slide-subtitle">Test your understanding before starting the breadboard build</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2col">
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.92rem;">1. On a Common Cathode display (5161AS), what turns a segment ON?</div>
+                <button class="quiz-option" onclick="checkQuiz(this, true, 'q1')">Sending HIGH (+5V) to the segment pin</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q1')">Sending LOW (0V) to the segment pin</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q1')">Disconnecting the COM pin</button>
+
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.92rem; margin-top: 12px;">2. Why should each segment a–g have its own 220Ω resistor?</div>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q2')">To make the Arduino run faster</button>
+                <button class="quiz-option" onclick="checkQuiz(this, true, 'q2')">So every number (like 1 and 8) has the same even brightness</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q2')">To invert Common Cathode into Common Anode</button>
+              </div>
+
+              <div class="card" style="padding: 14px;">
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.92rem;">3. How does the 4-digit 5641AS show 4 numbers using only 12 pins?</div>
+                <button class="quiz-option" onclick="checkQuiz(this, true, 'q3')">Multiplexing — lighting one digit at a time very fast</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q3')">It uses Wi-Fi internally</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q3')">It only lights up 1 segment per digit</button>
+
+                <div style="font-weight: 700; color: #ffffff; font-size: 0.92rem; margin-top: 12px;">4. When an NPN transistor switches a digit pin (D1–D4), what turns it ON?</div>
+                <button class="quiz-option" onclick="checkQuiz(this, true, 'q4')">HIGH (+5V) to the transistor Base</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q4')">LOW (0V) to the transistor Base</button>
+                <button class="quiz-option" onclick="checkQuiz(this, false, 'q4')">Connecting Base directly to 5V with no resistor</button>
+              </div>
+            </div>
+            <div class="friendly-note" id="quiz-score-banner">
+              <strong>Current Score: 0/0</strong> — Click the answers above to check!
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Deck Footer -->
+      <footer class="deck-footer">
+        <div class="nav-controls">
+          <button class="nav-btn" id="prev-slide" title="Previous Slide (Left Arrow)">◀</button>
+          <button class="nav-btn" id="next-slide" title="Next Slide (Right Arrow)">▶</button>
+          <span class="slide-counter" id="slide-counter">1 / 15</span>
+        </div>
+
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; align-items: center;"></div>
+      </footer>
+
+    </div>
+
+    <!-- Slide Matrix / Map Modal -->
+    <div id="slide-matrix-modal" class="modal-overlay">
+      <div class="slide-matrix-card">
+        <div class="slide-matrix-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 1.25rem;">🗺️</span>
+            <div>
+              <h3 style="font-size: 1.1rem; color: #ffffff; margin: 0;">Week 8 Session Slide Matrix</h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">Click any slide card to jump directly (or press 'M')</p>
+            </div>
+          </div>
+          <button id="close-slide-matrix" class="drawer-close-btn" style="padding: 6px 12px;">✕ Close</button>
+        </div>
+        <div id="slide-matrix-grid" class="slide-matrix-grid"></div>
+      </div>
+    </div>
+
+    <!-- Backdrop for Forms Drawer -->
+    <div id="drawer-backdrop"></div>
+
+    <!-- Microsoft Forms Side-Drawer -->
+    <aside id="forms-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">
+          <span>📝</span>
+          <span>Week 8 Video &amp; Work Submission</span>
+        </div>
+        <button id="drawer-close-btn" class="drawer-close-btn">✕ Close</button>
+      </div>
+      <div style="padding: 16px 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55;">
+        <p style="margin-bottom: 10px;">
+          Upload your <strong>video demonstration</strong> (5161AS &amp; 5641AS) and test table evidence using the Microsoft Forms link below.
+        </p>
+        <iframe id="forms-iframe" class="drawer-iframe" src="about:blank" title="Week 8 Microsoft Forms Submission" style="width: 100%; height: 70vh; border: 1px solid var(--border-subtle); border-radius: 8px; background: #0f172a;"></iframe>
+      </div>
+    </aside>
+
+    <!-- Accessibility & Inclusion Drawer Backdrop -->
+    <div id="a11y-backdrop"></div>
+
+    <!-- Accessibility & Neurodiversity Side-Drawer -->
+    <aside id="a11y-drawer">
+      <div class="a11y-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.2rem;">⚙️</span>
+          <h3 style="font-size: 1.05rem; color: #ffffff; margin: 0;">Accessibility &amp; Inclusion</h3>
+        </div>
+        <button id="close-a11y-drawer" class="drawer-close-btn" style="padding: 4px 10px;">✕</button>
+      </div>
+
+      <div class="a11y-body">
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🔊 Web Speech Slide Narration</span></div>
+          <div style="display: flex; gap: 8px;">
+            <button id="a11y-speak-active-slide" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 0.86rem;">🔊 Read Slide Aloud</button>
+            <button id="a11y-stop-speech" class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.86rem;">⏹️ Stop</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Narration Speed:</span>
+            <span id="a11y-speech-rate-val" style="font-size: 0.78rem; font-family: var(--font-mono); color: var(--accent-cyan);">1.0x</span>
+          </div>
+          <input type="range" id="a11y-speech-rate" min="0.75" max="1.5" step="0.05" value="1.0" class="a11y-slider" />
+        </div>
+
+        <div class="a11y-switch-row">
+          <div>
+            <div style="font-weight: 700; font-size: 0.88rem; color: #ffffff;">⚡ Bionic Fast-Scan</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Bold first letters for faster reading</div>
+          </div>
+          <input type="checkbox" id="a11y-bionic-toggle" style="width: 20px; height: 20px; accent-color: var(--accent-cyan); cursor: pointer;" />
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label"><span>📖 Font Family</span></div>
+          <select id="a11y-font-select" class="a11y-select">
+            <option value="default">Inter (Default Crisp)</option>
+            <option value="opendyslexic">OpenDyslexic (Dyslexia Friendly)</option>
+            <option value="system">System UI (Clean Sans-Serif)</option>
+          </select>
+        </div>
+
+        <div class="a11y-group">
+          <div class="a11y-label"><span>🎨 High Contrast &amp; Palette</span></div>
+          <select id="a11y-theme-select" class="a11y-select">
+            <option value="default">Dark Engineering (Default)</option>
+            <option value="high-contrast-gold">High Contrast Black &amp; Gold</option>
+            <option value="clean-light">Clean Light Mode</option>
+            <option value="colorblind-safe">Colorblind-Safe Circuit Palette</option>
+          </select>
+        </div>
+
+        <button id="a11y-reset-prefs" class="btn btn-secondary" style="padding: 8px; font-size: 0.82rem; margin-top: 10px; width: 100%;">
+          🔄 Reset to Default Theme
+        </button>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Shared JavaScript Engines -->
+  <script src="../shared/js/accessibility-engine.js"></script>
+  <script src="../shared/js/presentation-engine.js"></script>
+  <script src="../shared/js/self-check.js"></script>
+  <script src="../shared/js/timer.js"></script>
+  <script src="../shared/js/form-drawer.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const segNames = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'];
+      const digitMap = [
+        [1, 1, 1, 1, 1, 1, 0, 0], // 0
+        [0, 1, 1, 0, 0, 0, 0, 0], // 1
+        [1, 1, 0, 1, 1, 0, 1, 0], // 2
+        [1, 1, 1, 1, 0, 0, 1, 0], // 3
+        [0, 1, 1, 0, 0, 1, 1, 0], // 4
+        [1, 0, 1, 1, 0, 1, 1, 0], // 5
+        [1, 0, 1, 1, 1, 1, 1, 0], // 6
+        [1, 1, 1, 0, 0, 0, 0, 0], // 7
+        [1, 1, 1, 1, 1, 1, 1, 0], // 8
+        [1, 1, 1, 1, 0, 1, 1, 0]  // 9
+      ];
+      let currentBits = [...digitMap[0]];
+
+      function renderSegments(label) {
+        segNames.forEach((name, idx) => {
+          const el = document.getElementById('seg-' + name);
+          if (el) el.classList.toggle('on', currentBits[idx] === 1);
+        });
+        const row = document.getElementById('seg-state-row');
+        if (row) {
+          row.innerHTML = currentBits.map(b => `<td>${b}</td>`).join('');
+        }
+        const code = document.getElementById('seg-code-preview');
+        if (code) {
+          const arr = currentBits.slice(0, 7).join(', ');
+          code.innerHTML =
+            `<span class="code-cmt">// Pattern for ${label}: {a, b, c, d, e, f, g}</span>\n` +
+            `<span class="code-kw">byte</span> pattern[<span class="code-num">7</span>] = {${arr}};`;
+        }
+      }
+
+      window.showDigit = function (d, btn) {
+        currentBits = [...digitMap[d]];
+        document.querySelectorAll('#digit-btn-grid .digit-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        renderSegments('digit ' + d);
+      };
+
+      window.toggleSeg = function (name) {
+        const idx = segNames.indexOf(name);
+        if (idx === -1) return;
+        currentBits[idx] = currentBits[idx] ? 0 : 1;
+        document.querySelectorAll('#digit-btn-grid .digit-btn').forEach(b => b.classList.remove('active'));
+        renderSegments('custom pattern');
+      };
+
+      const quizResults = { q1: null, q2: null, q3: null, q4: null };
+      window.checkQuiz = function (btn, isCorrect, qId) {
+        const parent = btn.parentElement;
+        if (!parent) return;
+        const allOptions = Array.from(parent.querySelectorAll('.quiz-option'));
+        const qIndex = ['q1', 'q2', 'q3', 'q4'].indexOf(qId);
+        const start = (qIndex % 2) * 3;
+        allOptions.slice(start, start + 3).forEach(opt => opt.classList.remove('correct', 'wrong'));
+
+        if (isCorrect) {
+          btn.classList.add('correct');
+          quizResults[qId] = true;
+        } else {
+          btn.classList.add('wrong');
+          quizResults[qId] = false;
+        }
+
+        const answered = Object.values(quizResults).filter(v => v !== null).length;
+        const score = Object.values(quizResults).filter(v => v === true).length;
+        const banner = document.getElementById('quiz-score-banner');
+        if (banner) {
+          if (answered === 4 && score === 4) {
+            banner.innerHTML = '<strong>🎉 4/4! Great job!</strong> You are ready to wire both the 5161AS and 5641AS.';
+            banner.style.borderLeftColor = '#10b981';
+          } else {
+            banner.innerHTML = `<strong>Current Score: ${score}/${answered}</strong> (${4 - answered} questions left)`;
+          }
+        }
+      };
+    })();
+  </script>
+</body>
+
+</html>
